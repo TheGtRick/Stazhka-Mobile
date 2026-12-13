@@ -7,15 +7,28 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": false
+      "supportsTablet": false,
+      "bundleIdentifier": "kz.stazhka.app"
     },
-    "android": {},
+    "android": {
+      "package": "kz.stazhka.app"
+    },
     "plugins": [
       "expo-router"
     ],
     "web": {
       "bundler": "metro",
       "output": "single"
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "cdc43545-e02c-4561-bbda-7f5704b6566d"
+      }
     }
   }
 }
