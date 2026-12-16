@@ -63,6 +63,22 @@ export function translateKnown(lang: Lang, text: string): string {
   return text;
 }
 
+// The database writes the reminder message in English ("Reminder: I applied on 10 Dec 2026 and ...").
+// Show it in the reader's language.
+const REMINDER = /^Reminder: I applied on (\d{1,2}) ([A-Za-z]{3}) (\d{4}) and I am still waiting for a reply\. Thank you!$/;
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export function translateMessage(lang: Lang, body: string): string {
+  const m = body.trim().match(REMINDER);
+  if (!m || lang === "en") return body;
+  const month = MONTHS.indexOf(m[2][0].toUpperCase() + m[2].slice(1).toLowerCase());
+  if (month < 0) return body;
+  const prev = current;
+  current = lang;
+  const date = formatDate(new Date(Number(m[3]), month, Number(m[1])), { year: true });
+  current = prev;
+  return translate(lang, "Reminder: I applied on {date} and I am still waiting for a reply. Thank you!", { date });
+}
+
 // "No experience required (pet projects count)": translates the known part, keeps the note.
 export function translateExperience(lang: Lang, text?: string | null): string {
   if (!text) return "";

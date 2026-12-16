@@ -4,6 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { colors } from "@/lib/theme";
 import { Card } from "./ui";
 import { formatDate, translateKnown, useT } from "@/lib/i18n";
+import Translatable from "./Translatable";
 
 export function Avatar({ name, size = 72 }: { name?: string | null; size?: number }) {
   const initials =
@@ -271,10 +272,14 @@ export function RejectionNote({ reason, date }: { reason?: string | null; date?:
         {date ? ` · ${fmt(date)}` : ""}
       </Text>
       {reason ? (
-        <Text style={{ color: colors.text, lineHeight: 19, fontSize: 13 }}>
-          <Text style={{ fontWeight: "600" }}>{t("Employer's reason:")} </Text>
-          {translateKnown(lang, reason)}
-        </Text>
+        <View>
+          <Text style={{ color: colors.text, fontWeight: "600", fontSize: 13 }}>{t("Employer's reason:")}</Text>
+          {translateKnown(lang, reason) !== reason ? (
+            <Text style={{ color: colors.text, lineHeight: 19, fontSize: 13 }}>{translateKnown(lang, reason)}</Text>
+          ) : (
+            <Translatable text={reason} style={{ color: colors.text, lineHeight: 19, fontSize: 13 }} />
+          )}
+        </View>
       ) : null}
       <Text style={{ color: colors.muted, lineHeight: 18, fontSize: 12, marginTop: 6 }}>
         {t("Thank you for applying. Use this answer to improve your CV in the AI CV tab and keep going.")}

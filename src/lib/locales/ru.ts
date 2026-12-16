@@ -492,4 +492,13 @@ export const ru: Record<string, string> = {
   "Please choose a PDF file.": "Выберите PDF-файл.",
   "The PDF is larger than 5 MB. Please choose a smaller file.": "PDF больше 5 МБ. Выберите файл поменьше.",
   "Could not reach the AI service. Check your internet and that the cv-ai function is deployed.": "Не удалось связаться с ИИ-сервисом. Проверьте интернет и что функция cv-ai развёрнута.",
+  "CV language": "Язык резюме",
+  "Section headings are written in this language. Write your own text in the same language.": "На этом языке будут заголовки разделов. Свой текст пишите на том же языке.",
+  "Your Name": "Ваше имя",
+  "Contact": "Контакты",
+  "Reminder: I applied on {date} and I am still waiting for a reply. Thank you!": "Напоминание: я откликнулся(-ась) {date} и всё ещё жду ответа. Спасибо!",
+  "Show original": "Показать оригинал",
+  "Translate": "Перевести",
+  "Translated by AI": "Переведено ИИ",
+  "Translation is not available yet.": "Перевод пока недоступен.",
 };

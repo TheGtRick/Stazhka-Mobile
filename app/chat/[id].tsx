@@ -8,12 +8,13 @@ import { useAuth } from "@/lib/auth";
 import type { Message } from "@/lib/types";
 import { colors, statusStyle } from "@/lib/theme";
 import { Badge } from "@/components/ui";
-import { formatDate, useT } from "@/lib/i18n";
+import { formatDate, translateMessage, useT } from "@/lib/i18n";
+import Translatable from "@/components/Translatable";
 
 export default function Chat() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useAuth();
-  const { t } = useT();
+  const { t, lang } = useT();
   const [messages, setMessages] = useState<Message[]>([]);
   const [info, setInfo] = useState<any>(null);
   const [text, setText] = useState("");
@@ -124,7 +125,11 @@ export default function Chat() {
                   paddingVertical: 8,
                 }}
               >
-                <Text style={{ color: mine ? "#fff" : colors.text, fontSize: 15 }}>{m.body}</Text>
+                {mine || translateMessage(lang, m.body) !== m.body ? (
+                  <Text style={{ color: mine ? "#fff" : colors.text, fontSize: 15 }}>{translateMessage(lang, m.body)}</Text>
+                ) : (
+                  <Translatable text={m.body} style={{ color: colors.text, fontSize: 15 }} />
+                )}
               </View>
               <Text style={{ color: colors.muted, fontSize: 10, marginTop: 2 }}>
                 {formatDate(m.created_at, { time: true })}

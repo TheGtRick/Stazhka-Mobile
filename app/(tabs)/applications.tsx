@@ -9,6 +9,7 @@ import { colors, statusStyle } from "@/lib/theme";
 import { Badge, Banner, Button, Card } from "@/components/ui";
 import { RejectionNote, StatusSteps } from "@/components/extra";
 import { formatDate, useT } from "@/lib/i18n";
+import Translatable from "@/components/Translatable";
 
 export default function Applications() {
   const router = useRouter();
@@ -128,7 +129,7 @@ export default function Applications() {
               ) : null}
               {a.note ? (
                 <View style={{ backgroundColor: colors.soft, borderRadius: 8, padding: 8, marginTop: 8 }}>
-                  <Text style={{ color: colors.text }}>{a.note}</Text>
+                  <Translatable text={a.note} style={{ color: colors.text }} />
                 </View>
               ) : null}
               <View style={{ marginTop: 12 }}>

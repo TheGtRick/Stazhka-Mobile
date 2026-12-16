@@ -492,4 +492,13 @@ export const kk: Record<string, string> = {
   "Please choose a PDF file.": "PDF файлын таңдаңыз.",
   "The PDF is larger than 5 MB. Please choose a smaller file.": "PDF 5 МБ-тан үлкен. Кішірек файл таңдаңыз.",
   "Could not reach the AI service. Check your internet and that the cv-ai function is deployed.": "ЖИ қызметіне қосылу мүмкін болмады. Интернетті және cv-ai функциясы орнатылғанын тексеріңіз.",
+  "CV language": "Түйіндеме тілі",
+  "Section headings are written in this language. Write your own text in the same language.": "Бөлім тақырыптары осы тілде жазылады. Өз мәтініңізді де осы тілде жазыңыз.",
+  "Your Name": "Атыңыз",
+  "Contact": "Байланыс",
+  "Reminder: I applied on {date} and I am still waiting for a reply. Thank you!": "Еске салу: мен {date} өтінім бердім және әлі жауап күтіп жүрмін. Рахмет!",
+  "Show original": "Түпнұсқаны көрсету",
+  "Translate": "Аудару",
+  "Translated by AI": "ЖИ аударды",
+  "Translation is not available yet.": "Аударма әзірге қолжетімсіз.",
 };
