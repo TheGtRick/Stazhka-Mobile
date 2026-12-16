@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { tr } from "./i18n";
 
 export interface AiMessage {
   id: string;
@@ -24,7 +25,7 @@ async function call<T>(body: object): Promise<T> {
       /* keep default message */
     }
     if (/non-2xx|Failed to send|FunctionsFetchError/i.test(msg)) {
-      msg = "Could not reach the AI service. Check your internet and that the cv-ai function is deployed.";
+      msg = tr("Could not reach the AI service. Check your internet and that the cv-ai function is deployed.");
     }
     throw new Error(msg);
   }

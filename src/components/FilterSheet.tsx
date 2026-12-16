@@ -4,6 +4,7 @@ import { colors } from "@/lib/theme";
 import { CATEGORIES, EXPERIENCE_LEVELS } from "@/lib/constants";
 import { Filters, emptyFilters } from "@/lib/filters";
 import { Button, Chip } from "./ui";
+import { useT } from "@/lib/i18n";
 
 function Title({ children }: { children: string }) {
   return (
@@ -32,6 +33,7 @@ export default function FilterSheet({
   onClose: () => void;
   count: number;
 }) {
+  const { t } = useT();
   const toggleCategory = (c: string) =>
     onChange({
       ...filters,
@@ -41,10 +43,10 @@ export default function FilterSheet({
     });
 
   const locations: { key: Filters["location"]; label: string }[] = [
-    { key: "any", label: "Anywhere" },
-    { key: "Almaty", label: "Almaty" },
-    { key: "Astana", label: "Astana" },
-    { key: "remote", label: "Remote" },
+    { key: "any", label: t("Anywhere") },
+    { key: "Almaty", label: t("Almaty") },
+    { key: "Astana", label: t("Astana") },
+    { key: "remote", label: t("Remote") },
   ];
 
   return (
@@ -61,27 +63,27 @@ export default function FilterSheet({
           }}
         >
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-            <Text style={{ fontSize: 18, fontWeight: "800", color: colors.text }}>Filters</Text>
+            <Text style={{ fontSize: 18, fontWeight: "800", color: colors.text }}>{t("Filters")}</Text>
             <Text style={{ color: colors.brand, fontWeight: "600" }} onPress={() => onChange(emptyFilters)}>
-              Reset
+              {t("Reset")}
             </Text>
           </View>
 
           <ScrollView style={{ marginTop: 4 }} contentContainerStyle={{ paddingBottom: 12 }}>
-            <Title>Category</Title>
+            <Title>{t("Category")}</Title>
             <Wrap>
               {CATEGORIES.map((c) => (
                 <Cell key={c}>
-                  <Chip label={c} active={filters.categories.includes(c)} onPress={() => toggleCategory(c)} />
+                  <Chip label={t(c)} active={filters.categories.includes(c)} onPress={() => toggleCategory(c)} />
                 </Cell>
               ))}
             </Wrap>
 
-            <Title>Experience you have</Title>
+            <Title>{t("Experience you have")}</Title>
             <Wrap>
               <Cell>
                 <Chip
-                  label="Any"
+                  label={t("Any")}
                   active={filters.maxLevel === null}
                   onPress={() => onChange({ ...filters, maxLevel: null })}
                 />
@@ -89,7 +91,7 @@ export default function FilterSheet({
               {EXPERIENCE_LEVELS.map((l) => (
                 <Cell key={l.key}>
                   <Chip
-                    label={l.label}
+                    label={t(l.label)}
                     active={filters.maxLevel === l.rank}
                     onPress={() => onChange({ ...filters, maxLevel: l.rank })}
                   />
@@ -97,10 +99,10 @@ export default function FilterSheet({
               ))}
             </Wrap>
             <Text style={{ color: colors.muted, fontSize: 12 }}>
-              Shows roles that need at most this much experience.
+              {t("Shows roles that need at most this much experience.")}
             </Text>
 
-            <Title>Location</Title>
+            <Title>{t("Location")}</Title>
             <Wrap>
               {locations.map((l) => (
                 <Cell key={l.key}>
@@ -121,7 +123,7 @@ export default function FilterSheet({
                 marginTop: 14,
               }}
             >
-              <Text style={{ fontWeight: "700", color: colors.text }}>Paid roles only</Text>
+              <Text style={{ fontWeight: "700", color: colors.text }}>{t("Paid roles only")}</Text>
               <Switch
                 value={filters.paidOnly}
                 onValueChange={(v) => onChange({ ...filters, paidOnly: v })}
@@ -137,8 +139,8 @@ export default function FilterSheet({
               }}
             >
               <View style={{ flex: 1, paddingRight: 12 }}>
-                <Text style={{ fontWeight: "700", color: colors.text }}>Verified employers only</Text>
-                <Text style={{ color: colors.muted, fontSize: 12 }}>Hide employers Stazhka has not checked yet.</Text>
+                <Text style={{ fontWeight: "700", color: colors.text }}>{t("Verified employers only")}</Text>
+                <Text style={{ color: colors.muted, fontSize: 12 }}>{t("Hide employers Stazhka has not checked yet.")}</Text>
               </View>
               <Switch
                 value={filters.verifiedOnly}
@@ -148,7 +150,7 @@ export default function FilterSheet({
             </View>
           </ScrollView>
 
-          <Button title={`Show ${count} ${count === 1 ? "vacancy" : "vacancies"}`} onPress={onClose} />
+          <Button title={t("Show vacancies: {n}", { n: count })} onPress={onClose} />
         </View>
       </View>
     </Modal>

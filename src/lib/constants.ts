@@ -1,3 +1,5 @@
+import { tr } from "./i18n";
+
 export const CATEGORIES = [
   "Marketing",
   "IT & Software",
@@ -18,7 +20,7 @@ export const EXPERIENCE_LEVELS = [
 ] as const;
 
 export const levelLabel = (key?: string | null) =>
-  EXPERIENCE_LEVELS.find((l) => l.key === key)?.label ?? "No experience";
+  tr(EXPERIENCE_LEVELS.find((l) => l.key === key)?.label ?? "No experience");
 
 export const levelRank = (key?: string | null) =>
   EXPERIENCE_LEVELS.find((l) => l.key === key)?.rank ?? 0;
@@ -47,4 +49,4 @@ export const BEGINNER_REASONS: { key: string; label: string; icon: string }[] = 
   { key: "flexible_schedule", label: "Flexible schedule for students", icon: "time-outline" },
 ];
 
-export const reasonLabel = (key: string) => BEGINNER_REASONS.find((r) => r.key === key)?.label ?? key;
+export const reasonLabel = (key: string) => tr(BEGINNER_REASONS.find((r) => r.key === key)?.label ?? key);

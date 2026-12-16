@@ -5,9 +5,12 @@ import { useRouter } from "expo-router";
 import { supabase } from "@/lib/supabase";
 import { colors } from "@/lib/theme";
 import { Button, Field } from "@/components/ui";
+import { LangSwitcher, useT } from "@/lib/i18n";
+import { View } from "react-native";
 
 export default function Login() {
   const router = useRouter();
+  const { t } = useT();
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -16,7 +19,7 @@ export default function Login() {
 
   async function submit() {
     if (!email || password.length < 6 || (mode === "signup" && !fullName)) {
-      Alert.alert("Check your details", "Fill all fields. Password needs at least 6 characters.");
+      Alert.alert(t("Check your details"), t("Fill all fields. Password needs at least 6 characters."));
       return;
     }
     setBusy(true);
@@ -27,13 +30,13 @@ export default function Login() {
         options: { data: { full_name: fullName } },
       });
       setBusy(false);
-      if (error) Alert.alert("Sign up failed", error.message);
-      else if (!data.session) Alert.alert("Confirm your email", "Open the link we sent, then log in.");
+      if (error) Alert.alert(t("Sign up failed"), error.message);
+      else if (!data.session) Alert.alert(t("Confirm your email"), t("Open the link we sent, then log in."));
       else router.back();
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       setBusy(false);
-      if (error) Alert.alert("Login failed", error.message);
+      if (error) Alert.alert(t("Login failed"), error.message);
       else router.back();
     }
   }
@@ -41,24 +44,27 @@ export default function Login() {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={{ padding: 20 }} keyboardShouldPersistTaps="handled">
+        <View style={{ alignItems: "flex-end", marginBottom: 12 }}>
+          <LangSwitcher />
+        </View>
         <Text style={{ fontSize: 24, fontWeight: "800", color: colors.text, marginBottom: 16 }}>
-          {mode === "login" ? "Welcome back" : "Create your account"}
+          {mode === "login" ? t("Welcome back") : t("Create your account")}
         </Text>
-        {mode === "signup" && <Field label="Full name" value={fullName} onChangeText={setFullName} />}
+        {mode === "signup" && <Field label={t("Full name")} value={fullName} onChangeText={setFullName} />}
         <Field
-          label="Email"
+          label={t("Email")}
           autoCapitalize="none"
           keyboardType="email-address"
           value={email}
           onChangeText={setEmail}
         />
-        <Field label="Password" secureTextEntry value={password} onChangeText={setPassword} />
-        <Button title={mode === "login" ? "Log in" : "Sign up"} onPress={submit} loading={busy} />
+        <Field label={t("Password")} secureTextEntry value={password} onChangeText={setPassword} />
+        <Button title={mode === "login" ? t("Log in") : t("Sign up")} onPress={submit} loading={busy} />
         <Text
           style={{ color: colors.brand, textAlign: "center", marginTop: 16 }}
           onPress={() => setMode(mode === "login" ? "signup" : "login")}
         >
-          {mode === "login" ? "No account? Sign up" : "Have an account? Log in"}
+          {mode === "login" ? t("No account? Sign up") : t("Have an account? Log in")}
         </Text>
       </ScrollView>
     </KeyboardAvoidingView>

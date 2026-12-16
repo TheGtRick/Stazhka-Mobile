@@ -11,6 +11,7 @@ import { AiMessage, askCvCoach, clearCoachChat, loadCoachHistory } from "@/lib/a
 import { openResume, pickAndUploadResume } from "@/lib/resume";
 import { Banner, Button } from "@/components/ui";
 import Markdown from "@/components/Markdown";
+import { useT } from "@/lib/i18n";
 
 const STARTERS = [
   { label: "Check my CV", text: "Please review my CV. What is good, and what should I fix first?" },
@@ -23,6 +24,7 @@ export default function AiCoach() {
   const router = useRouter();
   const params = useLocalSearchParams<{ vacancy?: string; title?: string; t?: string }>();
   const { session, profile, setProfile } = useAuth();
+  const { t } = useT();
   const [messages, setMessages] = useState<AiMessage[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
@@ -75,9 +77,9 @@ export default function AiCoach() {
     const key = `${params.vacancy}:${params.t ?? ""}`;
     if (!userId || !params.vacancy || handledParam.current === key) return;
     handledParam.current = key;
-    const vac = { id: params.vacancy, title: params.title ?? "this role" };
+    const vac = { id: params.vacancy, title: params.title ?? t("this role") };
     setVacancy(vac);
-    send("Check my CV for this role. What matches, what is missing, and what should I change before I apply?", vac);
+    send(t("Check my CV for this role. What matches, what is missing, and what should I change before I apply?"), vac);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, params.vacancy, params.t]);
 
@@ -109,16 +111,16 @@ export default function AiCoach() {
         setProfile(data as Profile);
       }
     } catch (e: any) {
-      Alert.alert("Upload failed", e.message ?? String(e));
+      Alert.alert(t("Upload failed"), e.message ?? String(e));
     }
     setUploading(false);
   }
 
   function clearChat() {
-    Alert.alert("Clear this chat?", "The conversation will be deleted. Your CV stays.", [
-      { text: "Cancel", style: "cancel" },
+    Alert.alert(t("Clear this chat?"), t("The conversation will be deleted. Your CV stays."), [
+      { text: t("Cancel"), style: "cancel" },
       {
-        text: "Clear",
+        text: t("Clear"),
         style: "destructive",
         onPress: async () => {
           try {
@@ -126,7 +128,7 @@ export default function AiCoach() {
             setMessages([]);
             setVacancy(null);
           } catch (e: any) {
-            Alert.alert("Error", e.message ?? String(e));
+            Alert.alert(t("Error"), e.message ?? String(e));
           }
         },
       },
@@ -137,9 +139,9 @@ export default function AiCoach() {
     return (
       <View style={{ padding: 24, gap: 12 }}>
         <Ionicons name="sparkles" size={32} color={colors.brand} />
-        <Text style={{ fontSize: 20, fontWeight: "800", color: colors.text }}>AI CV coach</Text>
-        <Text style={{ color: colors.muted }}>Log in to chat with the CV coach. It reads your uploaded CV and gives practical advice.</Text>
-        <Button title="Log in / Sign up" onPress={() => router.push("/login")} />
+        <Text style={{ fontSize: 20, fontWeight: "800", color: colors.text }}>{t("AI CV coach")}</Text>
+        <Text style={{ color: colors.muted }}>{t("Log in to chat with the CV coach. It reads your uploaded CV and gives practical advice.")}</Text>
+        <Button title={t("Log in / Sign up")} onPress={() => router.push("/login")} />
       </View>
     );
   }
@@ -158,30 +160,30 @@ export default function AiCoach() {
           <Ionicons name={hasCv ? "document-text" : "alert-circle-outline"} size={22} color={hasCv ? colors.brand : colors.amber} />
           <View style={{ flex: 1 }}>
             <Text style={{ color: colors.text, fontWeight: "600" }} numberOfLines={1}>
-              {hasCv ? `CV: ${profile?.resume_name ?? "resume.pdf"}` : "No CV uploaded yet"}
+              {hasCv ? `${t("CV")}: ${profile?.resume_name ?? "resume.pdf"}` : t("No CV uploaded yet")}
             </Text>
             <Text style={{ color: colors.muted, fontSize: 12 }}>
-              {hasCv ? "The coach reads this PDF." : "Upload a PDF or build one so the coach can read it."}
+              {hasCv ? t("The coach reads this PDF.") : t("Upload a PDF or build one so the coach can read it.")}
             </Text>
           </View>
           {hasCv ? (
-            <Text style={{ color: colors.brand, fontWeight: "600" }} onPress={() => openResume(profile!.resume_path!).catch((e) => Alert.alert("Error", e.message))}>
-              View
+            <Text style={{ color: colors.brand, fontWeight: "600" }} onPress={() => openResume(profile!.resume_path!).catch((e) => Alert.alert(t("Error"), e.message))}>
+              {t("View")}
             </Text>
           ) : null}
         </View>
         <View style={{ flexDirection: "row", gap: 8 }}>
           <Pressable onPress={uploadCv} style={tool}>
             {uploading ? <ActivityIndicator size="small" color={colors.brand} /> : <Ionicons name="cloud-upload-outline" size={16} color={colors.brand} />}
-            <Text style={toolText}>{hasCv ? "Replace PDF" : "Upload PDF"}</Text>
+            <Text style={toolText}>{hasCv ? t("Replace PDF") : t("Upload PDF")}</Text>
           </Pressable>
           <Pressable onPress={() => router.push("/cv-builder")} style={tool}>
             <Ionicons name="construct-outline" size={16} color={colors.brand} />
-            <Text style={toolText}>Build a CV</Text>
+            <Text style={toolText}>{t("Build a CV")}</Text>
           </Pressable>
           <Pressable onPress={openPicker} style={tool}>
             <Ionicons name="briefcase-outline" size={16} color={colors.brand} />
-            <Text style={toolText}>For a role</Text>
+            <Text style={toolText}>{t("For a role")}</Text>
           </Pressable>
           {messages.length ? (
             <Pressable onPress={clearChat} style={[tool, { marginLeft: "auto" }]}>
@@ -193,7 +195,7 @@ export default function AiCoach() {
           <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: colors.brandLight, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, gap: 6 }}>
             <Ionicons name="git-compare-outline" size={14} color={colors.brandDark} />
             <Text style={{ flex: 1, color: colors.brandDark, fontSize: 12 }} numberOfLines={1}>
-              Comparing with: {vacancy.title}
+              {t("Comparing with: {title}", { title: vacancy.title })}
             </Text>
             <Ionicons name="close" size={16} color={colors.brandDark} onPress={() => setVacancy(null)} />
           </View>
@@ -213,20 +215,20 @@ export default function AiCoach() {
               <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: colors.brandLight, alignItems: "center", justifyContent: "center" }}>
                 <Ionicons name="sparkles" size={28} color={colors.brand} />
               </View>
-              <Text style={{ fontSize: 20, fontWeight: "800", color: colors.text, marginTop: 10 }}>AI CV coach</Text>
+              <Text style={{ fontSize: 20, fontWeight: "800", color: colors.text, marginTop: 10 }}>{t("AI CV coach")}</Text>
               <Text style={{ color: colors.muted, textAlign: "center", marginTop: 4 }}>
-                Ask anything about your CV. Pick a start below or write your own question.
+                {t("Ask anything about your CV. Pick a start below or write your own question.")}
               </Text>
             </View>
             <View style={{ gap: 8 }}>
               {STARTERS.map((s) => (
                 <Pressable
                   key={s.label}
-                  onPress={() => send(s.text)}
+                  onPress={() => send(t(s.text))}
                   style={{ backgroundColor: "#fff", borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 12, flexDirection: "row", alignItems: "center", gap: 8 }}
                 >
                   <Ionicons name="chatbubble-ellipses-outline" size={18} color={colors.brand} />
-                  <Text style={{ color: colors.text, fontWeight: "600", flex: 1 }}>{s.label}</Text>
+                  <Text style={{ color: colors.text, fontWeight: "600", flex: 1 }}>{t(s.label)}</Text>
                   <Ionicons name="chevron-forward" size={16} color={colors.muted} />
                 </Pressable>
               ))}
@@ -237,7 +239,7 @@ export default function AiCoach() {
         {messages.map((m) => (
           <View key={m.id} style={{ marginBottom: 12, alignItems: m.role === "user" ? "flex-end" : "flex-start" }}>
             {m.role === "assistant" ? (
-              <Text style={{ fontSize: 11, color: colors.muted, marginBottom: 3, marginLeft: 4 }}>AI coach</Text>
+              <Text style={{ fontSize: 11, color: colors.muted, marginBottom: 3, marginLeft: 4 }}>{t("AI coach")}</Text>
             ) : null}
             <View
               style={{
@@ -265,10 +267,10 @@ export default function AiCoach() {
         {sending ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 12 }}>
             <ActivityIndicator size="small" color={colors.brand} />
-            <Text style={{ color: colors.muted }}>Reading your CV…</Text>
+            <Text style={{ color: colors.muted }}>{t("Reading your CV…")}</Text>
           </View>
         ) : null}
-        {error ? <Banner tone="bad" title="Could not get an answer">{error}</Banner> : null}
+        {error ? <Banner tone="bad" title={t("Could not get an answer")}>{error}</Banner> : null}
       </ScrollView>
 
       <View style={{ backgroundColor: "#fff", borderTopWidth: 1, borderTopColor: colors.border, padding: 10 }}>
@@ -276,7 +278,7 @@ export default function AiCoach() {
           <TextInput
             value={input}
             onChangeText={setInput}
-            placeholder="Ask about your CV…"
+            placeholder={t("Ask about your CV…")}
             placeholderTextColor="#A89F92"
             multiline
             style={{
@@ -309,7 +311,7 @@ export default function AiCoach() {
           </Pressable>
         </View>
         <Text style={{ color: colors.muted, fontSize: 11, textAlign: "center", marginTop: 6 }}>
-          AI advice only. It can make mistakes and never ranks or rejects candidates.
+          {t("AI advice only. It can make mistakes and never ranks or rejects candidates.")}
         </Text>
       </View>
 
@@ -317,7 +319,7 @@ export default function AiCoach() {
         <View style={{ flex: 1, backgroundColor: "rgba(31,36,48,0.4)", justifyContent: "flex-end" }}>
           <Pressable style={{ flex: 1 }} onPress={() => setPicker(false)} />
           <View style={{ backgroundColor: "#fff", borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: "75%", padding: 16 }}>
-            <Text style={{ fontSize: 18, fontWeight: "800", color: colors.text, marginBottom: 8 }}>Check my CV for a role</Text>
+            <Text style={{ fontSize: 18, fontWeight: "800", color: colors.text, marginBottom: 8 }}>{t("Check my CV for a role")}</Text>
             <FlatList
               data={vacancies}
               keyExtractor={(v) => v.id}
@@ -328,7 +330,7 @@ export default function AiCoach() {
                     const vac = { id: item.id, title: item.title };
                     setVacancy(vac);
                     setPicker(false);
-                    send("Check my CV for this role. What matches, what is missing, and what should I change before I apply?", vac);
+                    send(t("Check my CV for this role. What matches, what is missing, and what should I change before I apply?"), vac);
                   }}
                   style={{ paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.border }}
                 >

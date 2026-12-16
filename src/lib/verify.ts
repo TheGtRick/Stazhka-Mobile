@@ -29,7 +29,8 @@ export function hostOf(url?: string | null): string {
   }
 }
 
-export type Signal = { ok: boolean | null; text: string };
+// `text` is English; show it with t(text, vars).
+export type Signal = { ok: boolean | null; text: string; vars?: Record<string, string> };
 
 export function employerSignals(p: {
   email?: string | null;
@@ -49,11 +50,11 @@ export function employerSignals(p: {
   const domain = (p.email ?? "").split("@")[1]?.toLowerCase() ?? "";
   const site = hostOf(p.company_website);
   if (!domain) out.push({ ok: false, text: "No email." });
-  else if (FREE_MAIL.includes(domain)) out.push({ ok: null, text: `Free email (${domain}). Ask for a company email or documents.` });
+  else if (FREE_MAIL.includes(domain)) out.push({ ok: null, text: "Free email ({domain}). Ask for a company email or documents.", vars: { domain } });
   else if (site && (site === domain || site.endsWith("." + domain) || domain.endsWith("." + site)))
-    out.push({ ok: true, text: `Email domain matches the website (${domain}).` });
-  else if (site) out.push({ ok: false, text: `Email domain (${domain}) does not match the website (${site}).` });
-  else out.push({ ok: null, text: `Company email (${domain}), but no website to compare.` });
+    out.push({ ok: true, text: "Email domain matches the website ({domain}).", vars: { domain } });
+  else if (site) out.push({ ok: false, text: "Email domain ({domain}) does not match the website ({site}).", vars: { domain, site } });
+  else out.push({ ok: null, text: "Company email ({domain}), but no website to compare.", vars: { domain } });
   out.push(p.company_website ? { ok: null, text: "Open the website and check it is real and mentions this company." } : { ok: false, text: "No website." });
   out.push(p.company_phone ? { ok: null, text: "Call or message the phone number to confirm." } : { ok: false, text: "No phone number." });
   out.push(p.verification_doc_path ? { ok: true, text: "A document was uploaded. Open and read it." } : { ok: null, text: "No document uploaded." });

@@ -1,6 +1,7 @@
 import { Linking } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import { supabase } from "./supabase";
+import { tr } from "./i18n";
 
 export interface UploadedResume {
   path: string;
@@ -19,9 +20,9 @@ export async function pickAndUploadResume(userId: string): Promise<UploadedResum
 
   const file = res.assets[0];
   const name = file.name || "resume.pdf";
-  if (!name.toLowerCase().endsWith(".pdf")) throw new Error("Please choose a PDF file.");
+  if (!name.toLowerCase().endsWith(".pdf")) throw new Error(tr("Please choose a PDF file."));
   if (file.size && file.size > 5 * 1024 * 1024)
-    throw new Error("The PDF is larger than 5 MB. Please choose a smaller file.");
+    throw new Error(tr("The PDF is larger than 5 MB. Please choose a smaller file."));
 
   const path = await uploadPdfFromUri(userId, file.uri);
   return { path, name };
@@ -50,6 +51,6 @@ export async function uploadPdfFromUri(userId: string, uri: string): Promise<str
 // Opens a resume in the phone's PDF viewer / browser through a temporary private link.
 export async function openResume(path: string) {
   const { data, error } = await supabase.storage.from("resumes").createSignedUrl(path, 600);
-  if (error || !data?.signedUrl) throw new Error(error?.message ?? "Could not open the file.");
+  if (error || !data?.signedUrl) throw new Error(error?.message ?? tr("Could not open the file."));
   await Linking.openURL(data.signedUrl);
 }
