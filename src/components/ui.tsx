@@ -117,10 +117,10 @@ export function Banner({
 }
 
 const styles = StyleSheet.create({
-  btn: { borderRadius: 12, paddingVertical: 14, alignItems: "center", justifyContent: "center" },
+  btn: { borderRadius: 12, paddingVertical: 14, paddingHorizontal: 16, alignItems: "center", justifyContent: "center" },
   btnPrimary: { backgroundColor: colors.brand },
   btnSecondary: { backgroundColor: "#fff", borderWidth: 1.5, borderColor: colors.brand },
-  btnText: { fontSize: 15, fontWeight: "600" },
+  btnText: { fontSize: 15, fontWeight: "600", textAlign: "center" },
   label: { fontSize: 13, color: colors.muted, marginBottom: 4 },
   input: {
     borderWidth: 1,
