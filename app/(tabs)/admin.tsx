@@ -11,6 +11,7 @@ import { employerSignals } from "@/lib/verify";
 import { openResume } from "@/lib/resume";
 import { Badge, Button, Card, Chip, Field } from "@/components/ui";
 import { tr, useT } from "@/lib/i18n";
+import AdminInvites from "@/components/AdminInvites";
 
 const empty = {
   title: "",
@@ -188,7 +189,7 @@ export default function Admin() {
   const router = useRouter();
   const { profile, loading } = useAuth();
   const { t } = useT();
-  const [tab, setTab] = useState<"apps" | "vacancies" | "employers">("employers");
+  const [tab, setTab] = useState<"apps" | "vacancies" | "employers" | "invites">("employers");
   const [employers, setEmployers] = useState<Profile[]>([]);
   const [vacancies, setVacancies] = useState<Vacancy[]>([]);
   const [apps, setApps] = useState<Application[]>([]);
@@ -251,7 +252,10 @@ export default function Admin() {
         <Chip label={t("Employers ({n} to review)", { n: employers.filter((x) => x.verification_status === "pending").length })} active={tab === "employers"} onPress={() => setTab("employers")} />
         <Chip label={t("Applications ({n})", { n: apps.length })} active={tab === "apps"} onPress={() => setTab("apps")} />
         <Chip label={t("Vacancies")} active={tab === "vacancies"} onPress={() => setTab("vacancies")} />
+        <Chip label={t("Invitations")} active={tab === "invites"} onPress={() => setTab("invites")} />
       </View>
+
+      {tab === "invites" && <AdminInvites />}
 
       {tab === "employers" &&
         (employers.length === 0 ? (
