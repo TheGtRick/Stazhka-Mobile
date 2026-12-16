@@ -67,7 +67,7 @@ function AppRow({ a, onChange }: { a: Application; onChange: () => void }) {
           </Text>
         </View>
         <View style={{ flexDirection: "row", marginTop: 10 }}>
-          {(["sent", "viewed", "replied"] as AppStatus[]).map((s) => (
+          {(["sent", "viewed", "replied", "rejected"] as AppStatus[]).map((s) => (
             <Chip key={s} label={s} active={a.status === s} onPress={() => update({ status: s })} />
           ))}
         </View>

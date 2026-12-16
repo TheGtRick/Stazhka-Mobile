@@ -7,7 +7,7 @@ import { useAuth } from "@/lib/auth";
 import type { Application } from "@/lib/types";
 import { colors, statusStyle } from "@/lib/theme";
 import { Badge, Banner, Button, Card } from "@/components/ui";
-import { StatusSteps } from "@/components/extra";
+import { RejectionNote, StatusSteps } from "@/components/extra";
 
 export default function Applications() {
   const router = useRouter();
@@ -66,10 +66,11 @@ export default function Applications() {
         ) : null
       }
       renderItem={({ item: a }) => {
-        const s = statusStyle[a.status];
+        const s = statusStyle[a.status] ?? statusStyle.sent;
+        const answered = a.status === "replied" || a.status === "rejected";
         const promised = a.vacancies?.expected_response_days;
         const daysSince = Math.floor((Date.now() - new Date(a.created_at).getTime()) / 86400000);
-        const overdue = a.status !== "replied" && promised ? daysSince >= promised : false;
+        const overdue = !answered && promised ? daysSince >= promised : false;
         const expectedBy = promised ? new Date(new Date(a.created_at).getTime() + promised * 86400000) : null;
         const recentlyNudged = a.nudged_at ? Date.now() - new Date(a.nudged_at).getTime() < 3 * 86400000 : false;
         return (
@@ -90,14 +91,15 @@ export default function Applications() {
 
               <StatusSteps
                 status={a.status}
-                dates={{ sent: a.created_at, viewed: a.viewed_at, replied: a.replied_at }}
+                dates={{ sent: a.created_at, viewed: a.viewed_at, replied: a.replied_at, rejected: a.rejected_at }}
               />
 
               <Text style={{ color: colors.muted, fontSize: 12, marginTop: 12 }}>
                 Applied {new Date(a.created_at).toLocaleDateString()}
                 {a.resume_name ? ` · ${a.resume_name}` : ""}
               </Text>
-              {a.status !== "replied" && expectedBy && !overdue ? (
+              {a.status === "rejected" ? <RejectionNote reason={a.rejection_reason} date={a.rejected_at} /> : null}
+              {!answered && expectedBy && !overdue ? (
                 <Text style={{ color: colors.muted, fontSize: 12, marginTop: 4 }}>
                   Reply promised by {expectedBy.toLocaleDateString(undefined, { day: "numeric", month: "short" })}
                 </Text>

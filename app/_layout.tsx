@@ -3,6 +3,13 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { AuthProvider } from "@/lib/auth";
 import { colors } from "@/lib/theme";
+import { inject } from "@vercel/analytics";
+
+// Vercel Web Analytics for the web version (visits and pages, route changes included).
+// Turn it on in Vercel -> Project -> Analytics. The Android app is not counted.
+if (Platform.OS === "web" && typeof window !== "undefined") {
+  inject({ mode: process.env.NODE_ENV === "production" ? "production" : "development" });
+}
 
 export default function RootLayout() {
   return (

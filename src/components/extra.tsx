@@ -93,12 +93,16 @@ export function StatusSteps({
   dates,
 }: {
   status: string;
-  dates?: { sent?: string | null; viewed?: string | null; replied?: string | null };
+  dates?: { sent?: string | null; viewed?: string | null; replied?: string | null; rejected?: string | null };
 }) {
+  const rejected = status === "rejected";
+  // The last step is the employer's answer: "Replied" or "Not selected".
   const steps = [
     { k: "sent", l: "Sent", d: dates?.sent },
     { k: "viewed", l: "Viewed", d: dates?.viewed },
-    { k: "replied", l: "Replied", d: dates?.replied },
+    rejected
+      ? { k: "rejected", l: "Not selected", d: dates?.rejected }
+      : { k: "replied", l: "Replied", d: dates?.replied },
   ];
   const current = steps.findIndex((s) => s.k === status);
   return (
@@ -113,7 +117,7 @@ export function StatusSteps({
                   width: 20,
                   height: 20,
                   borderRadius: 10,
-                  backgroundColor: done ? (i === 2 ? colors.green : colors.brand) : "#E8E0D5",
+                  backgroundColor: done ? (i === 2 ? (rejected ? colors.red : colors.green) : colors.brand) : "#E8E0D5",
                   alignItems: "center",
                   justifyContent: "center",
                 }}
@@ -249,6 +253,26 @@ export function SkillsInput({
           </Pressable>
         ))}
       </View>
+    </View>
+  );
+}
+
+// Shown to the student when the employer answered "Not selected".
+export function RejectionNote({ reason, date }: { reason?: string | null; date?: string | null }) {
+  return (
+    <View style={{ backgroundColor: colors.redBg, borderRadius: 12, padding: 12, marginTop: 12 }}>
+      <Text style={{ color: colors.red, fontWeight: "700", marginBottom: 4 }}>
+        Not selected this time{date ? ` · ${fmt(date)}` : ""}
+      </Text>
+      {reason ? (
+        <Text style={{ color: colors.text, lineHeight: 19, fontSize: 13 }}>
+          <Text style={{ fontWeight: "600" }}>Employer's reason: </Text>
+          {reason}
+        </Text>
+      ) : null}
+      <Text style={{ color: colors.muted, lineHeight: 18, fontSize: 12, marginTop: 6 }}>
+        Thank you for applying. Use this answer to improve your CV in the AI CV tab and keep going.
+      </Text>
     </View>
   );
 }
