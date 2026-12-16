@@ -1,12 +1,22 @@
 import React, { useState } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Image, Pressable, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { colors } from "@/lib/theme";
 import { Card } from "./ui";
 import { formatDate, translateKnown, useT } from "@/lib/i18n";
 import Translatable from "./Translatable";
 
-export function Avatar({ name, size = 72 }: { name?: string | null; size?: number }) {
+export function Avatar({ name, size = 72, uri }: { name?: string | null; size?: number; uri?: string | null }) {
+  const [broken, setBroken] = useState(false);
+  if (uri && !broken) {
+    return (
+      <Image
+        source={{ uri }}
+        onError={() => setBroken(true)}
+        style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.brandLight }}
+      />
+    );
+  }
   const initials =
     (name ?? "")
       .split(/\s+/)

@@ -53,6 +53,7 @@ export interface Profile {
   verification_note: string | null;
   verification_doc_path: string | null;
   verified_at: string | null;
+  avatar_url?: string | null;
 }
 
 export interface CvData {
