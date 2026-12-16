@@ -503,4 +503,11 @@ export const kk: Record<string, string> = {
   "Your Name": "Атыңыз",
   "Contact": "Байланыс",
   "Email": "Эл. пошта",
+  "Uploading…": "Жүктелуде…",
+  "Upload photo": "Фото жүктеу",
+  "Change photo": "Фотоны ауыстыру",
+  "Remove photo": "Фотоны жою",
+  "Please choose a JPG, PNG or WebP photo.": "JPG, PNG немесе WebP форматындағы фотоны таңдаңыз.",
+  "The photo is larger than 2 MB. Please choose a smaller one.": "Фото 2 МБ-тан үлкен. Кішірек файл таңдаңыз.",
+  "Photo upload is not set up yet.": "Фото жүктеу әлі бапталмаған.",
 };

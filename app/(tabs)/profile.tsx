@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ScrollView, Switch, Text, View } from "react-native";
+import { Pressable, ScrollView, Switch, Text, View } from "react-native";
 import { Alert } from "@/lib/alert";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -9,6 +9,7 @@ import type { Profile as ProfileType } from "@/lib/types";
 import { colors } from "@/lib/theme";
 import { splitSkills } from "@/lib/constants";
 import { openResume, pickAndUploadResume } from "@/lib/resume";
+import { pickAndUploadAvatar, removeAvatarFile } from "@/lib/avatar";
 import { Button } from "@/components/ui";
 import { Avatar, ProgressBar, Section, SkillChips } from "@/components/extra";
 import { LANGS, LangSwitcher, useT } from "@/lib/i18n";
@@ -17,6 +18,7 @@ export default function Profile() {
   const router = useRouter();
   const { session, profile, setProfile } = useAuth();
   const [busy, setBusy] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
   const { t } = useT();
 
   if (!session) {
@@ -73,6 +75,33 @@ export default function Profile() {
     setBusy(false);
   }
 
+  async function changePhoto() {
+    setPhotoBusy(true);
+    try {
+      const url = await pickAndUploadAvatar(session!.user.id);
+      if (url) {
+        const old = p.avatar_url;
+        await update({ avatar_url: url });
+        await removeAvatarFile(session!.user.id, old);
+      }
+    } catch (e: any) {
+      Alert.alert(t("Upload failed"), e.message ?? String(e));
+    }
+    setPhotoBusy(false);
+  }
+
+  async function removePhoto() {
+    setPhotoBusy(true);
+    try {
+      const old = p.avatar_url;
+      await update({ avatar_url: null });
+      await removeAvatarFile(session!.user.id, old);
+    } catch (e: any) {
+      Alert.alert(t("Could not save"), e.message ?? String(e));
+    }
+    setPhotoBusy(false);
+  }
+
   async function toggleVisible(value: boolean) {
     try {
       await update({ visible_to_employers: value });
@@ -87,7 +116,36 @@ export default function Profile() {
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
       {/* Header */}
       <View style={{ alignItems: "center", marginBottom: 16 }}>
-        <Avatar name={p.full_name} size={84} />
+        <Pressable onPress={changePhoto} disabled={photoBusy} style={{ opacity: photoBusy ? 0.5 : 1 }}>
+          <Avatar name={p.full_name} uri={p.avatar_url} size={84} />
+          <View
+            style={{
+              position: "absolute",
+              right: -2,
+              bottom: -2,
+              width: 30,
+              height: 30,
+              borderRadius: 15,
+              backgroundColor: colors.brand,
+              borderWidth: 2,
+              borderColor: colors.bg,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Ionicons name="camera" size={15} color="#fff" />
+          </View>
+        </Pressable>
+        <View style={{ flexDirection: "row", gap: 16, marginTop: 6 }}>
+          <Text style={{ color: colors.brand, fontWeight: "600" }} onPress={photoBusy ? undefined : changePhoto}>
+            {photoBusy ? t("Uploading…") : p.avatar_url ? t("Change photo") : t("Upload photo")}
+          </Text>
+          {p.avatar_url && !photoBusy ? (
+            <Text style={{ color: colors.muted }} onPress={removePhoto}>
+              {t("Remove photo")}
+            </Text>
+          ) : null}
+        </View>
         <Text style={{ fontSize: 22, fontWeight: "800", color: colors.text, marginTop: 10 }}>
           {p.full_name || t("Your name")}
         </Text>

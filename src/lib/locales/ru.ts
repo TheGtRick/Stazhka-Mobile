@@ -503,4 +503,11 @@ export const ru: Record<string, string> = {
   "Your Name": "Ваше имя",
   "Contact": "Контакты",
   "Email": "Эл. почта",
+  "Uploading…": "Загрузка…",
+  "Upload photo": "Загрузить фото",
+  "Change photo": "Сменить фото",
+  "Remove photo": "Удалить фото",
+  "Please choose a JPG, PNG or WebP photo.": "Выберите фото в формате JPG, PNG или WebP.",
+  "The photo is larger than 2 MB. Please choose a smaller one.": "Фото больше 2 МБ. Выберите файл поменьше.",
+  "Photo upload is not set up yet.": "Загрузка фото пока не настроена.",
 };
