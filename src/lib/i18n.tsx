@@ -21,6 +21,26 @@ let current: Lang = detect();
 export const currentLang = () => current;
 export const currentLocale = () => LOCALES[current];
 
+// Short dates like "10 дек." or "10 жел. 2026". Browsers often have no Kazakh month names
+// (they print "M12"), so Kazakh is formatted by hand.
+const KK_MONTHS = ["қаң.", "ақп.", "нау.", "сәу.", "мам.", "мау.", "шіл.", "там.", "қыр.", "қаз.", "қар.", "жел."];
+export function formatDate(value: string | Date, opts: { year?: boolean; time?: boolean } = {}): string {
+  const d = new Date(value);
+  if (isNaN(d.getTime())) return "";
+  if (current === "kk") {
+    let out = `${d.getDate()} ${KK_MONTHS[d.getMonth()]}`;
+    if (opts.year) out += ` ${d.getFullYear()}`;
+    if (opts.time) out += `, ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    return out;
+  }
+  return d.toLocaleString(LOCALES[current], {
+    day: "numeric",
+    month: "short",
+    ...(opts.year ? { year: "numeric" } : {}),
+    ...(opts.time ? { hour: "2-digit", minute: "2-digit" } : {}),
+  });
+}
+
 export type Vars = Record<string, string | number | null | undefined>;
 
 export function translate(lang: Lang, text: string, vars?: Vars): string {

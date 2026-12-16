@@ -8,7 +8,7 @@ import type { Application } from "@/lib/types";
 import { colors, statusStyle } from "@/lib/theme";
 import { Badge, Banner, Button, Card } from "@/components/ui";
 import { RejectionNote, StatusSteps } from "@/components/extra";
-import { currentLocale, useT } from "@/lib/i18n";
+import { formatDate, useT } from "@/lib/i18n";
 
 export default function Applications() {
   const router = useRouter();
@@ -97,14 +97,14 @@ export default function Applications() {
               />
 
               <Text style={{ color: colors.muted, fontSize: 12, marginTop: 12 }}>
-                {t("Applied {date}", { date: new Date(a.created_at).toLocaleDateString(currentLocale()) })}
+                {t("Applied {date}", { date: formatDate(a.created_at, { year: true }) })}
                 {a.resume_name ? ` · ${a.resume_name}` : ""}
               </Text>
               {a.status === "rejected" ? <RejectionNote reason={a.rejection_reason} date={a.rejected_at} /> : null}
               {!answered && expectedBy && !overdue ? (
                 <Text style={{ color: colors.muted, fontSize: 12, marginTop: 4 }}>
                   {t("Reply promised by {date}", {
-                    date: expectedBy.toLocaleDateString(currentLocale(), { day: "numeric", month: "short" }),
+                    date: formatDate(expectedBy),
                   })}
                 </Text>
               ) : null}
@@ -117,7 +117,7 @@ export default function Applications() {
                     {recentlyNudged ? (
                       <Text style={{ color: colors.muted, fontSize: 12 }}>
                         {t("Reminder sent {date}. You can send another in a few days.", {
-                          date: new Date(a.nudged_at!).toLocaleDateString(currentLocale(), { day: "numeric", month: "short" }),
+                          date: formatDate(a.nudged_at!),
                         })}
                       </Text>
                     ) : (

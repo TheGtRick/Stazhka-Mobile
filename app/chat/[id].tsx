@@ -8,7 +8,7 @@ import { useAuth } from "@/lib/auth";
 import type { Message } from "@/lib/types";
 import { colors, statusStyle } from "@/lib/theme";
 import { Badge } from "@/components/ui";
-import { currentLocale, useT } from "@/lib/i18n";
+import { formatDate, useT } from "@/lib/i18n";
 
 export default function Chat() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -127,12 +127,7 @@ export default function Chat() {
                 <Text style={{ color: mine ? "#fff" : colors.text, fontSize: 15 }}>{m.body}</Text>
               </View>
               <Text style={{ color: colors.muted, fontSize: 10, marginTop: 2 }}>
-                {new Date(m.created_at).toLocaleString(currentLocale(), {
-                  day: "numeric",
-                  month: "short",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
+                {formatDate(m.created_at, { time: true })}
               </Text>
             </View>
           );
