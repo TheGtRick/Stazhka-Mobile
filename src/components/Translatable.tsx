@@ -57,7 +57,14 @@ export default function Translatable({
           {shown ? <Text style={{ color: colors.muted, fontSize: 11 }}>{t("Translated by AI")}</Text> : null}
         </View>
       ) : null}
-      {error ? <Text style={{ color: colors.red, fontSize: 11, marginTop: 2 }}>{error}</Text> : null}
+      {error && !busy ? (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 2 }}>
+          <Text style={{ color: colors.muted, fontSize: 11 }}>{error}</Text>
+          <Text style={{ color: linkColor, fontSize: 11, fontWeight: "600" }} onPress={translate}>
+            {t("Try again")}
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 }

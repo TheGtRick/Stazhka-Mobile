@@ -9,7 +9,18 @@ export interface AiMessage {
   created_at: string;
 }
 
-// Calls the "cv-ai" Edge Function. Throws an Error with a readable message.
+// Turns a raw error from the AI service into a short, friendly message in the app language.
+// The raw text (model names, JSON, status codes) only goes to the console.
+export function friendlyAiError(raw: string): string {
+  const m = raw.match(/Daily limit reached \((\d+) messages\)/);
+  if (m) return tr("You have used today's AI limit ({n} messages). Please come back tomorrow 🙂", { n: m[1] });
+  if (/Please log in/i.test(raw)) return tr("Please log in to use the AI.");
+  if (/Nothing to (improve|translate)/i.test(raw)) return tr("Write some text first.");
+  console.warn("AI error:", raw);
+  return tr("The AI is temporarily unavailable. Please try again in a minute 😔");
+}
+
+// Calls the "cv-ai" Edge Function. Throws an Error with a friendly message.
 async function call<T>(body: object): Promise<T> {
   const { data, error } = await supabase.functions.invoke("cv-ai", { body });
   if (error) {
@@ -24,12 +35,9 @@ async function call<T>(body: object): Promise<T> {
     } catch {
       /* keep default message */
     }
-    if (/non-2xx|Failed to send|FunctionsFetchError/i.test(msg)) {
-      msg = tr("Could not reach the AI service. Check your internet and that the cv-ai function is deployed.");
-    }
-    throw new Error(msg);
+    throw new Error(friendlyAiError(msg));
   }
-  if ((data as any)?.error) throw new Error((data as any).error);
+  if ((data as any)?.error) throw new Error(friendlyAiError((data as any).error));
   return data as T;
 }
 
@@ -62,9 +70,8 @@ export async function translateText(text: string, target: "en" | "ru" | "kk"): P
   try {
     res = await call<{ reply: string }>({ mode: "translate", text, target });
   } catch (e: any) {
-    // An older cv-ai function does not know "translate" and answers "Write a message first."
-    if (/Write a message first/i.test(e?.message ?? "")) throw new Error(tr("Translation is not available yet."));
-    throw e;
+    console.warn("Translate failed:", e?.message);
+    throw new Error(tr("Could not translate right now. Please try again a bit later 😔"));
   }
   translated.set(key, res.reply);
   return res.reply;
