@@ -16,10 +16,19 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [busy, setBusy] = useState(false);
+  // Errors are shown on the page: browser dialogs can be blocked (for example in in-app browsers).
+  const [error, setError] = useState("");
+
+  function done() {
+    // On the web the login page can be opened directly, with no page to go back to.
+    if (router.canGoBack()) router.back();
+    else router.replace("/");
+  }
 
   async function submit() {
+    setError("");
     if (!email || password.length < 6 || (mode === "signup" && !fullName)) {
-      Alert.alert(t("Check your details"), t("Fill all fields. Password needs at least 6 characters."));
+      setError(t("Fill all fields. Password needs at least 6 characters."));
       return;
     }
     setBusy(true);
@@ -30,14 +39,16 @@ export default function Login() {
         options: { data: { full_name: fullName } },
       });
       setBusy(false);
-      if (error) Alert.alert(t("Sign up failed"), error.message);
-      else if (!data.session) Alert.alert(t("Confirm your email"), t("Open the link we sent, then log in."));
-      else router.back();
+      if (error) setError(t("Sign up failed") + ": " + error.message);
+      else if (!data.session) {
+        Alert.alert(t("Confirm your email"), t("Open the link we sent, then log in."));
+        setError(t("Open the link we sent, then log in."));
+      } else done();
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       setBusy(false);
-      if (error) Alert.alert(t("Login failed"), error.message);
-      else router.back();
+      if (error) setError(t("Login failed") + ": " + error.message);
+      else done();
     }
   }
 
@@ -59,6 +70,9 @@ export default function Login() {
           onChangeText={setEmail}
         />
         <Field label={t("Password")} secureTextEntry value={password} onChangeText={setPassword} />
+        {!!error && (
+          <Text style={{ color: colors.red, marginBottom: 12 }}>{error}</Text>
+        )}
         <Button title={mode === "login" ? t("Log in") : t("Sign up")} onPress={submit} loading={busy} />
         <Text
           style={{ color: colors.brand, textAlign: "center", marginTop: 16 }}
