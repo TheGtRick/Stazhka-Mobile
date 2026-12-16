@@ -42,6 +42,11 @@ alter table public.profiles add column if not exists invited_via uuid
 alter table public.company_invites enable row level security;
 alter table public.company_invite_uses enable row level security;
 
+-- New tables in this project get no automatic grants, so grant them here.
+-- RLS below still limits every row to admins; nobody inserts directly.
+grant select, update (revoked) on public.company_invites to authenticated;
+grant select on public.company_invite_uses to authenticated;
+
 -- Admins can read and revoke. Nobody inserts directly: use create_company_invite().
 drop policy if exists "admin reads invites" on public.company_invites;
 create policy "admin reads invites" on public.company_invites
