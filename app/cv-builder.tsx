@@ -11,7 +11,7 @@ import { CV_TEMPLATES, renderCvHtml } from "@/lib/cvTemplates";
 import { polishText } from "@/lib/ai";
 import { uploadPdfFromUri } from "@/lib/resume";
 import { Banner, Button, Card, Field } from "@/components/ui";
-import { tr, useT } from "@/lib/i18n";
+import { LANGS, tr, useT } from "@/lib/i18n";
 
 const emptyEdu = { school: "", degree: "", years: "", details: "" };
 const emptyExp = { role: "", org: "", years: "", details: "" };
@@ -117,7 +117,7 @@ const divider = <View style={{ height: 1, backgroundColor: colors.border, margin
 export default function CvBuilder() {
   const router = useRouter();
   const { session, profile, setProfile } = useAuth();
-  const { t } = useT();
+  const { t, lang } = useT();
   const [cv, setCv] = useState<CvData>({});
   const [template, setTemplate] = useState("classic");
   const [tab, setTab] = useState<"edit" | "preview">("edit");
@@ -130,7 +130,8 @@ export default function CvBuilder() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile?.id]);
 
-  const html = useMemo(() => renderCvHtml(profile ?? {}, cv, template), [profile, cv, template]);
+  const cvLang = cv.lang ?? lang;
+  const html = useMemo(() => renderCvHtml(profile ?? {}, cv, template, cvLang), [profile, cv, template, cvLang]);
 
   if (!session || !profile) {
     return (
@@ -276,6 +277,31 @@ export default function CvBuilder() {
                 </Pressable>
               ))}
             </View>
+          </Block>
+
+          <Block title={t("CV language")}>
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              {LANGS.map((l) => (
+                <Pressable
+                  key={l.key}
+                  onPress={() => patch({ lang: l.key })}
+                  style={{
+                    flex: 1,
+                    paddingVertical: 9,
+                    borderRadius: 10,
+                    alignItems: "center",
+                    borderWidth: 2,
+                    borderColor: cvLang === l.key ? colors.brand : colors.border,
+                    backgroundColor: cvLang === l.key ? colors.brandLight : "#fff",
+                  }}
+                >
+                  <Text style={{ fontWeight: "700", color: colors.text }}>{l.name}</Text>
+                </Pressable>
+              ))}
+            </View>
+            <Text style={{ color: colors.muted, fontSize: 12, marginTop: 8 }}>
+              {t("Section headings are written in this language. Write your own text in the same language.")}
+            </Text>
           </Block>
 
           {missing.length ? (

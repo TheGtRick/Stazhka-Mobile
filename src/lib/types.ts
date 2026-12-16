@@ -63,6 +63,7 @@ export interface CvData {
   experience?: { role: string; org: string; years: string; details: string }[];
   projects?: { name: string; link: string; details: string }[];
   languages?: { name: string; level: string }[];
+  lang?: "en" | "ru" | "kk"; // language of the CV headings
 }
 
 export interface Application {

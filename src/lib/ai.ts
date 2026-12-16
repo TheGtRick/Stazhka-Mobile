@@ -50,3 +50,22 @@ export async function loadCoachHistory(userId: string): Promise<AiMessage[]> {
     .limit(100);
   return (data ?? []) as AiMessage[];
 }
+
+// Translates text written by people (vacancies, chat messages) with the same AI.
+// Results are kept in memory, so the same text is translated only once per session.
+const translated = new Map<string, string>();
+export async function translateText(text: string, target: "en" | "ru" | "kk"): Promise<string> {
+  const key = target + "\u0000" + text;
+  const hit = translated.get(key);
+  if (hit) return hit;
+  let res: { reply: string };
+  try {
+    res = await call<{ reply: string }>({ mode: "translate", text, target });
+  } catch (e: any) {
+    // An older cv-ai function does not know "translate" and answers "Write a message first."
+    if (/Write a message first/i.test(e?.message ?? "")) throw new Error(tr("Translation is not available yet."));
+    throw e;
+  }
+  translated.set(key, res.reply);
+  return res.reply;
+}

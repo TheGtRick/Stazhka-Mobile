@@ -1,5 +1,9 @@
 import type { CvData, Profile } from "./types";
 import { splitSkills } from "./constants";
+import { Lang, translate } from "./i18n";
+
+// Section headings are written in the CV language (cv.lang), which can differ from the app language.
+let H = (text: string) => text;
 
 export const CV_TEMPLATES = [
   { key: "classic", name: "Classic", note: "One column. The safest choice for automated screening." },
@@ -35,12 +39,12 @@ export function buildModel(p: Partial<Profile>, cv: CvData): Model {
     .filter((e) => e.school || e.degree)
     .map((e) => ({ title: e.school, sub: e.degree, years: e.years, details: e.details }));
   if (!education.length && p.university) {
-    education.push({ title: p.university, sub: p.study_year ?? "", years: "", details: "" });
+    education.push({ title: p.university, sub: p.study_year ? H(p.study_year) : "", years: "", details: "" });
   }
   return {
-    name: p.full_name || "Your Name",
+    name: p.full_name || H("Your Name"),
     headline: p.headline ?? "",
-    contact: [p.email, cv.phone, p.city, cv.links].filter(Boolean) as string[],
+    contact: [p.email, cv.phone, p.city ? H(p.city) : null, cv.links].filter(Boolean) as string[],
     summary: cv.summary || p.about || "",
     education,
     experience: (cv.experience ?? [])
@@ -93,12 +97,12 @@ function classic(m: Model): string {
   </style></head><body>
   <header><h1>${esc(m.name)}</h1>${m.headline ? `<div class="hl">${esc(m.headline)}</div>` : ""}
   <div class="ct">${m.contact.map(esc).join("  |  ")}</div></header>
-  ${sec("Summary", m.summary ? `<p>${esc(m.summary)}</p>` : "")}
-  ${sec("Education", entries(m.education))}
-  ${sec("Experience", entries(m.experience))}
-  ${sec("Projects", entries(m.projects))}
-  ${sec("Skills", m.skills.length ? `<p>${m.skills.map(esc).join(", ")}</p>` : "")}
-  ${sec("Languages", m.languages.length ? `<p>${m.languages.map(esc).join(", ")}</p>` : "")}
+  ${sec(H("Summary"), m.summary ? `<p>${esc(m.summary)}</p>` : "")}
+  ${sec(H("Education"), entries(m.education))}
+  ${sec(H("Experience"), entries(m.experience))}
+  ${sec(H("Projects"), entries(m.projects))}
+  ${sec(H("Skills"), m.skills.length ? `<p>${m.skills.map(esc).join(", ")}</p>` : "")}
+  ${sec(H("Languages"), m.languages.length ? `<p>${m.languages.map(esc).join(", ")}</p>` : "")}
   </body></html>`;
 }
 
@@ -117,12 +121,12 @@ function modern(m: Model): string {
     h2 { font-size: 11pt; letter-spacing: 2px; text-transform: uppercase; color: #E85D3F; margin: 18px 0 6px; }
     h2::after { content: ""; display: block; width: 34px; height: 3px; background: #E85D3F; margin-top: 3px; }
   </style></head><body><div class="page">
-  <aside>${side("Contact", m.contact)}${side("Skills", m.skills)}${side("Languages", m.languages)}</aside>
+  <aside>${side(H("Contact"), m.contact)}${side(H("Skills"), m.skills)}${side(H("Languages"), m.languages)}</aside>
   <main><h1>${esc(m.name)}</h1>${m.headline ? `<div class="hl">${esc(m.headline)}</div>` : ""}
-  ${sec("Profile", m.summary ? `<p>${esc(m.summary)}</p>` : "")}
-  ${sec("Education", entries(m.education))}
-  ${sec("Experience", entries(m.experience))}
-  ${sec("Projects", entries(m.projects))}
+  ${sec(H("Profile"), m.summary ? `<p>${esc(m.summary)}</p>` : "")}
+  ${sec(H("Education"), entries(m.education))}
+  ${sec(H("Experience"), entries(m.experience))}
+  ${sec(H("Projects"), entries(m.projects))}
   </main></div></body></html>`;
 }
 
@@ -137,18 +141,19 @@ function minimal(m: Model): string {
   </style></head><body>
   <h1>${esc(m.name)}</h1>${m.headline ? `<div class="hl">${esc(m.headline)}</div>` : ""}
   <div class="ct">${m.contact.map(esc).join("   ·   ")}</div>
-  ${sec("About", m.summary ? `<p>${esc(m.summary)}</p>` : "")}
-  ${sec("Education", entries(m.education))}
-  ${sec("Experience", entries(m.experience))}
-  ${sec("Projects", entries(m.projects))}
-  ${sec("Skills", m.skills.length ? `<div class="chips">${m.skills.map((s) => `<span>${esc(s)}</span>`).join("")}</div>` : "")}
-  ${sec("Languages", m.languages.length ? `<p>${m.languages.map(esc).join("  ·  ")}</p>` : "")}
+  ${sec(H("About"), m.summary ? `<p>${esc(m.summary)}</p>` : "")}
+  ${sec(H("Education"), entries(m.education))}
+  ${sec(H("Experience"), entries(m.experience))}
+  ${sec(H("Projects"), entries(m.projects))}
+  ${sec(H("Skills"), m.skills.length ? `<div class="chips">${m.skills.map((s) => `<span>${esc(s)}</span>`).join("")}</div>` : "")}
+  ${sec(H("Languages"), m.languages.length ? `<p>${m.languages.map(esc).join("  ·  ")}</p>` : "")}
   </body></html>`;
 }
 
-export function renderCvHtml(profile: Partial<Profile>, cv: CvData, template: string): string {
+export function renderCvHtml(profile: Partial<Profile>, cv: CvData, template: string, lang: Lang = "en"): string {
+  H = (text: string) => translate(lang, text);
   const m = buildModel(profile, cv);
-  if (template === "modern") return modern(m);
-  if (template === "minimal") return minimal(m);
-  return classic(m);
+  const html = template === "modern" ? modern(m) : template === "minimal" ? minimal(m) : classic(m);
+  return html.replace("<html>", `<html lang="${lang}">`);
 }
+

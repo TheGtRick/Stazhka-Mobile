@@ -13,6 +13,7 @@ import { openResume, pickAndUploadResume } from "@/lib/resume";
 import { Badge, Banner, Button, Card, Field } from "@/components/ui";
 import { RejectionNote, SkillChips, StatusSteps, Tag, VerifiedBadge } from "@/components/extra";
 import { translateExperience, useT } from "@/lib/i18n";
+import Translatable from "@/components/Translatable";
 
 function Row({ label, value }: { label: string; value?: string | null }) {
   if (!value) return null;
@@ -192,7 +193,7 @@ export default function VacancyScreen() {
         ) : null}
 
         <Text style={{ fontWeight: "700", marginTop: 4, marginBottom: 4 }}>{t("Main tasks")}</Text>
-        <Text style={{ color: colors.text, lineHeight: 21 }}>{v.tasks}</Text>
+        <Translatable text={v.tasks} style={{ color: colors.text, lineHeight: 21 }} />
       </Card>
 
       <View style={{ height: 12 }} />
