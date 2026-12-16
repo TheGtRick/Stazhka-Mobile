@@ -79,7 +79,7 @@ export default function Applications() {
         return (
           <View style={{ marginBottom: 12 }}>
             <Card>
-              <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 8 }}>
+              <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
                 <View style={{ flex: 1 }}>
                   <Text
                     style={{ fontSize: 16, fontWeight: "700", color: colors.text }}

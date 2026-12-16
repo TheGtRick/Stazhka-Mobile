@@ -4,17 +4,20 @@ import { useAuth } from "@/lib/auth";
 import { colors } from "@/lib/theme";
 import { View } from "react-native";
 import { LangSwitcher, useT } from "@/lib/i18n";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function TabsLayout() {
   const { profile } = useAuth();
   const { t } = useT();
+  // The bar needs room for icon + label, plus the phone's bottom safe area (home indicator / gesture bar).
+  const bottom = useSafeAreaInsets().bottom;
   return (
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: colors.brand,
         tabBarInactiveTintColor: "#A0968A",
-        tabBarStyle: { borderTopColor: colors.border, height: 62, paddingBottom: 8, paddingTop: 6 },
-        tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
+        tabBarStyle: { borderTopColor: colors.border, height: 70 + bottom, paddingBottom: 10 + bottom, paddingTop: 6 },
+        tabBarLabelStyle: { fontSize: 11, lineHeight: 15, minHeight: 15, flexShrink: 0, fontWeight: "600" },
         headerStyle: { backgroundColor: colors.brandDark },
         headerTintColor: "#fff",
         headerTitleStyle: { fontWeight: "800" },

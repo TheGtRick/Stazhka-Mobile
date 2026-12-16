@@ -78,8 +78,8 @@ export function Chip({
 
 export function Badge({ label, bg, fg }: { label: string; bg: string; fg: string }) {
   return (
-    <View style={{ backgroundColor: bg, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 }}>
-      <Text style={{ color: fg, fontSize: 11, fontWeight: "600" }}>{label}</Text>
+    <View style={{ backgroundColor: bg, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3, alignItems: "center", justifyContent: "center" }}>
+      <Text style={{ color: fg, fontSize: 11, fontWeight: "600", textAlign: "center" }}>{label}</Text>
     </View>
   );
 }
