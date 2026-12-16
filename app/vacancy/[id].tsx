@@ -11,7 +11,7 @@ import { BEGINNER_REASONS, TYPE_LABEL, levelLabel, splitSkills } from "@/lib/con
 import { matchSkills } from "@/lib/match";
 import { openResume, pickAndUploadResume } from "@/lib/resume";
 import { Badge, Banner, Button, Card, Field } from "@/components/ui";
-import { SkillChips, StatusSteps, Tag, VerifiedBadge } from "@/components/extra";
+import { RejectionNote, SkillChips, StatusSteps, Tag, VerifiedBadge } from "@/components/extra";
 
 function Row({ label, value }: { label: string; value?: string | null }) {
   if (!value) return null;
@@ -28,7 +28,15 @@ export default function VacancyScreen() {
   const router = useRouter();
   const { session, profile, setProfile } = useAuth();
   const [v, setV] = useState<Vacancy | null>(null);
-  type MyApp = { id: string; status: string; created_at?: string; viewed_at?: string | null; replied_at?: string | null };
+  type MyApp = {
+    id: string;
+    status: string;
+    created_at?: string;
+    viewed_at?: string | null;
+    replied_at?: string | null;
+    rejected_at?: string | null;
+    rejection_reason?: string | null;
+  };
   const [app, setApp] = useState<MyApp | null>(null);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -50,7 +58,7 @@ export default function VacancyScreen() {
       }
       supabase
         .from("applications")
-        .select("id,status,created_at,viewed_at,replied_at")
+        .select("*")
         .eq("vacancy_id", id)
         .eq("user_id", session.user.id)
         .maybeSingle()
@@ -303,8 +311,9 @@ export default function VacancyScreen() {
           <Text style={{ fontWeight: "700", fontSize: 15, color: colors.text }}>Your application</Text>
           <StatusSteps
             status={app.status}
-            dates={{ sent: app.created_at, viewed: app.viewed_at, replied: app.replied_at }}
+            dates={{ sent: app.created_at, viewed: app.viewed_at, replied: app.replied_at, rejected: app.rejected_at }}
           />
+          {app.status === "rejected" ? <RejectionNote reason={app.rejection_reason} date={app.rejected_at} /> : null}
           <View style={{ marginTop: 16, gap: 10 }}>
             <Button title="Open chat with employer" onPress={() => router.push(`/chat/${app.id}`)} />
             <Button title="All my applications" variant="secondary" onPress={() => router.push("/applications")} />

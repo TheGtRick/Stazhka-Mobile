@@ -1,5 +1,5 @@
 export type VacancyType = "internship" | "part-time" | "full-time";
-export type AppStatus = "sent" | "viewed" | "replied";
+export type AppStatus = "sent" | "viewed" | "replied" | "rejected";
 export type ExperienceLevel = "none" | "up_to_6_months" | "up_to_1_year";
 
 export interface Vacancy {
@@ -75,6 +75,8 @@ export interface Application {
   resume_name: string | null;
   viewed_at: string | null;
   replied_at: string | null;
+  rejected_at?: string | null;
+  rejection_reason?: string | null;
   nudged_at: string | null;
   nudge_count: number;
   created_at: string;

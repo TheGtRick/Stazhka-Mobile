@@ -32,4 +32,5 @@ export const statusStyle: Record<string, { bg: string; fg: string; label: string
   sent: { bg: "#EFE9E0", fg: "#5B5348", label: "Sent" },
   viewed: { bg: colors.amberBg, fg: colors.amber, label: "Viewed by employer" },
   replied: { bg: colors.greenBg, fg: colors.green, label: "Employer replied" },
+  rejected: { bg: colors.redBg, fg: colors.red, label: "Not selected" },
 };
