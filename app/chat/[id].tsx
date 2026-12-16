@@ -8,10 +8,12 @@ import { useAuth } from "@/lib/auth";
 import type { Message } from "@/lib/types";
 import { colors, statusStyle } from "@/lib/theme";
 import { Badge } from "@/components/ui";
+import { currentLocale, useT } from "@/lib/i18n";
 
 export default function Chat() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useAuth();
+  const { t } = useT();
   const [messages, setMessages] = useState<Message[]>([]);
   const [info, setInfo] = useState<any>(null);
   const [text, setText] = useState("");
@@ -57,7 +59,7 @@ export default function Chat() {
       .insert({ application_id: id, sender_id: session.user.id, body });
     setSending(false);
     if (error) {
-      Alert.alert("Could not send", error.message);
+      Alert.alert(t("Could not send"), error.message);
       return;
     }
     setText("");
@@ -73,7 +75,7 @@ export default function Chat() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
       keyboardVerticalOffset={90}
     >
-      <Stack.Screen options={{ title: info?.vacancies?.company_name ?? "Chat" }} />
+      <Stack.Screen options={{ title: info?.vacancies?.company_name ?? t("Chat") }} />
 
       <View
         style={{
@@ -90,7 +92,7 @@ export default function Chat() {
         <Text style={{ flex: 1, color: colors.text, fontWeight: "600" }} numberOfLines={1}>
           {info?.vacancies?.title ?? ""}
         </Text>
-        {s ? <Badge label={s.label} bg={s.bg} fg={s.fg} /> : null}
+        {s ? <Badge label={t(s.label)} bg={s.bg} fg={s.fg} /> : null}
       </View>
 
       <FlatList
@@ -101,7 +103,7 @@ export default function Chat() {
         onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
         ListEmptyComponent={
           <Text style={{ color: colors.muted, textAlign: "center", marginTop: 40 }}>
-            No messages yet. Say hello and introduce yourself.
+            {t("No messages yet. Say hello and introduce yourself.")}
           </Text>
         }
         renderItem={({ item: m }) => {
@@ -109,7 +111,7 @@ export default function Chat() {
           return (
             <View style={{ alignItems: mine ? "flex-end" : "flex-start", marginBottom: 10 }}>
               {!mine ? (
-                <Text style={{ color: colors.muted, fontSize: 11, marginBottom: 2 }}>Employer</Text>
+                <Text style={{ color: colors.muted, fontSize: 11, marginBottom: 2 }}>{t("Employer")}</Text>
               ) : null}
               <View
                 style={{
@@ -125,7 +127,7 @@ export default function Chat() {
                 <Text style={{ color: mine ? "#fff" : colors.text, fontSize: 15 }}>{m.body}</Text>
               </View>
               <Text style={{ color: colors.muted, fontSize: 10, marginTop: 2 }}>
-                {new Date(m.created_at).toLocaleString([], {
+                {new Date(m.created_at).toLocaleString(currentLocale(), {
                   day: "numeric",
                   month: "short",
                   hour: "2-digit",
@@ -151,7 +153,7 @@ export default function Chat() {
         <TextInput
           value={text}
           onChangeText={setText}
-          placeholder="Write a message…"
+          placeholder={t("Write a message…")}
           placeholderTextColor="#A89F92"
           multiline
           style={{

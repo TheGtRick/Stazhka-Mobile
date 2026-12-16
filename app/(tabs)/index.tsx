@@ -11,6 +11,7 @@ import { useAuth } from "@/lib/auth";
 import { Chip, Field } from "@/components/ui";
 import VacancyCard from "@/components/VacancyCard";
 import FilterSheet from "@/components/FilterSheet";
+import { useT } from "@/lib/i18n";
 
 const TYPES = [
   { key: "all", label: "All" },
@@ -21,6 +22,7 @@ const TYPES = [
 
 export default function Feed() {
   const { profile } = useAuth();
+  const { t } = useT();
   const [sort, setSort] = useState<"new" | "match">("new");
   const [items, setItems] = useState<Vacancy[]>([]);
   const [type, setType] = useState("all");
@@ -70,7 +72,7 @@ export default function Feed() {
       <View style={{ paddingHorizontal: 16, paddingTop: 16 }}>
         <View style={{ flexDirection: "row", gap: 8 }}>
           <View style={{ flex: 1 }}>
-            <Field placeholder="Search role, company or skill…" value={search} onChangeText={setSearch} />
+            <Field placeholder={t("Search role, company or skill…")} value={search} onChangeText={setSearch} />
           </View>
           <Pressable
             onPress={() => setSheet(true)}
@@ -93,28 +95,28 @@ export default function Feed() {
           </Pressable>
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 8 }}>
-          {TYPES.map((t) => (
-            <Chip key={t.key} label={t.label} active={type === t.key} onPress={() => setType(t.key)} />
+          {TYPES.map((x) => (
+            <Chip key={x.key} label={t(x.label)} active={type === x.key} onPress={() => setType(x.key)} />
           ))}
         </ScrollView>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
           <Text style={{ color: colors.muted, fontSize: 12 }}>
-            {shown.length} {shown.length === 1 ? "vacancy" : "vacancies"}
+            {t("Vacancies: {n}", { n: shown.length })}
           </Text>
           {profile?.skills ? (
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-              <Text style={{ color: colors.muted, fontSize: 12 }}>Sort:</Text>
+              <Text style={{ color: colors.muted, fontSize: 12 }}>{t("Sort:")}</Text>
               <Text
                 onPress={() => setSort("new")}
                 style={{ fontSize: 12, fontWeight: "700", color: sort === "new" ? colors.brand : colors.muted }}
               >
-                Newest
+                {t("Newest")}
               </Text>
               <Text
                 onPress={() => setSort("match")}
                 style={{ fontSize: 12, fontWeight: "700", color: sort === "match" ? colors.brand : colors.muted }}
               >
-                Best match
+                {t("Best match")}
               </Text>
             </View>
           ) : null}
@@ -131,7 +133,7 @@ export default function Feed() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={load} />}
         ListEmptyComponent={
           !refreshing ? (
-            <Text style={{ color: colors.muted }}>No vacancies match your search and filters.</Text>
+            <Text style={{ color: colors.muted }}>{t("No vacancies match your search and filters.")}</Text>
           ) : null
         }
       />

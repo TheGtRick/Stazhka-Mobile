@@ -10,6 +10,7 @@ import { BEGINNER_REASONS, CATEGORIES, EXPERIENCE_LEVELS } from "@/lib/constants
 import { employerSignals } from "@/lib/verify";
 import { openResume } from "@/lib/resume";
 import { Badge, Button, Card, Chip, Field } from "@/components/ui";
+import { tr, useT } from "@/lib/i18n";
 
 const empty = {
   title: "",
@@ -31,13 +32,22 @@ const empty = {
   beginner_reasons: [] as string[],
 };
 
+const STATUS_LABEL: Record<AppStatus, string> = { sent: "Sent", viewed: "Viewed", replied: "Replied", rejected: "Not selected" };
+const VERIFY_LABEL: Record<string, string> = {
+  unverified: "Not verified yet",
+  pending: "Waiting for review",
+  verified: "Verified employer",
+  rejected: "Not approved",
+};
+
 function AppRow({ a, onChange }: { a: Application; onChange: () => void }) {
   const router = useRouter();
+  const { t } = useT();
   const [note, setNote] = useState(a.note ?? "");
 
   async function update(patch: { status?: AppStatus; note?: string }) {
     const { error } = await supabase.from("applications").update(patch).eq("id", a.id);
-    if (error) Alert.alert("Error", error.message);
+    if (error) Alert.alert(t("Error"), error.message);
     else onChange();
   }
 
@@ -55,25 +65,25 @@ function AppRow({ a, onChange }: { a: Application; onChange: () => void }) {
           {a.resume_path ? (
             <Text
               style={{ color: colors.brand, fontWeight: "600" }}
-              onPress={() => openResume(a.resume_path!).catch((e) => Alert.alert("Error", e.message))}
+              onPress={() => openResume(a.resume_path!).catch((e) => Alert.alert(t("Error"), e.message))}
             >
-              Open resume
+              {t("Open resume")}
             </Text>
           ) : (
-            <Text style={{ color: colors.muted }}>No resume</Text>
+            <Text style={{ color: colors.muted }}>{t("No resume")}</Text>
           )}
           <Text style={{ color: colors.brand, fontWeight: "600" }} onPress={() => router.push(`/chat/${a.id}`)}>
-            Open chat
+            {t("Open chat")}
           </Text>
         </View>
         <View style={{ flexDirection: "row", marginTop: 10 }}>
           {(["sent", "viewed", "replied", "rejected"] as AppStatus[]).map((s) => (
-            <Chip key={s} label={s} active={a.status === s} onPress={() => update({ status: s })} />
+            <Chip key={s} label={t(STATUS_LABEL[s])} active={a.status === s} onPress={() => update({ status: s })} />
           ))}
         </View>
-        <Field placeholder="Note shown to student (optional)" value={note} onChangeText={setNote} />
+        <Field placeholder={t("Note shown to the student (optional)")} value={note} onChangeText={setNote} />
         <Button
-          title="Save note"
+          title={t("Save note")}
           variant="secondary"
           onPress={() => update({ note })}
           disabled={note === (a.note ?? "")}
@@ -85,11 +95,12 @@ function AppRow({ a, onChange }: { a: Application; onChange: () => void }) {
 
 async function openEmployerDoc(path: string) {
   const { data, error } = await supabase.storage.from("employer-docs").createSignedUrl(path, 600);
-  if (error || !data?.signedUrl) throw new Error(error?.message ?? "Could not open the file.");
+  if (error || !data?.signedUrl) throw new Error(error?.message ?? tr("Could not open the file."));
   await Linking.openURL(data.signedUrl);
 }
 
 function EmployerRow({ e, onChange }: { e: Profile; onChange: () => void }) {
+  const { t } = useT();
   const [note, setNote] = useState(e.verification_note ?? "");
   const signals = employerSignals(e);
   const st = e.verification_status;
@@ -104,14 +115,14 @@ function EmployerRow({ e, onChange }: { e: Profile; onChange: () => void }) {
 
   async function decide(status: "verified" | "rejected" | "unverified") {
     if (status === "rejected" && !note.trim()) {
-      Alert.alert("Add a reason", "Write a short reason so the employer knows what to fix.");
+      Alert.alert(t("Add a reason"), t("Write a short reason so the employer knows what to fix."));
       return;
     }
     const { error } = await supabase
       .from("profiles")
       .update({ verification_status: status, verification_note: note.trim() || null })
       .eq("id", e.id);
-    if (error) Alert.alert("Error", error.message);
+    if (error) Alert.alert(t("Error"), error.message);
     else onChange();
   }
 
@@ -120,48 +131,48 @@ function EmployerRow({ e, onChange }: { e: Profile; onChange: () => void }) {
       <Card>
         <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 8 }}>
           <View style={{ flex: 1 }}>
-            <Text style={{ fontWeight: "800", color: colors.text, fontSize: 16 }}>{e.company_name || "(no company name)"}</Text>
+            <Text style={{ fontWeight: "800", color: colors.text, fontSize: 16 }}>{e.company_name || t("(no company name)")}</Text>
             <Text style={{ color: colors.muted, fontSize: 12 }}>
               {e.full_name} · {e.email}
             </Text>
           </View>
-          <Badge label={st} bg={tone.bg} fg={tone.fg} />
+          <Badge label={t(VERIFY_LABEL[st] ?? st)} bg={tone.bg} fg={tone.fg} />
         </View>
         <View style={{ marginTop: 8 }}>
-          <Text style={{ color: colors.text }}>BIN: {e.company_bin || "—"}</Text>
-          <Text style={{ color: colors.text }}>Website: {e.company_website || "—"}</Text>
-          <Text style={{ color: colors.text }}>Phone: {e.company_phone || "—"}</Text>
+          <Text style={{ color: colors.text }}>{t("BIN")}: {e.company_bin || "—"}</Text>
+          <Text style={{ color: colors.text }}>{t("Website")}: {e.company_website || "—"}</Text>
+          <Text style={{ color: colors.text }}>{t("Phone")}: {e.company_phone || "—"}</Text>
         </View>
         <View style={{ marginTop: 8, gap: 4 }}>
           {signals.map((sg, i) => (
             <Text key={i} style={{ fontSize: 12, color: sg.ok === true ? colors.green : sg.ok === false ? colors.red : colors.muted }}>
               {sg.ok === true ? "✓ " : sg.ok === false ? "✗ " : "• "}
-              {sg.text}
+              {t(sg.text, sg.vars)}
             </Text>
           ))}
         </View>
         {e.verification_doc_path ? (
           <Text
             style={{ color: colors.brand, fontWeight: "700", marginTop: 8 }}
-            onPress={() => openEmployerDoc(e.verification_doc_path!).catch((x) => Alert.alert("Error", x.message))}
+            onPress={() => openEmployerDoc(e.verification_doc_path!).catch((x) => Alert.alert(t("Error"), x.message))}
           >
-            Open uploaded document
+            {t("Open uploaded document")}
           </Text>
         ) : null}
         <View style={{ marginTop: 10 }}>
-          <Field placeholder="Note shown to the employer (needed to reject)" value={note} onChangeText={setNote} />
+          <Field placeholder={t("Note shown to the employer (needed to reject)")} value={note} onChangeText={setNote} />
         </View>
         <View style={{ flexDirection: "row", gap: 8 }}>
           <View style={{ flex: 1 }}>
-            <Button title="Approve" onPress={() => decide("verified")} disabled={st === "verified"} />
+            <Button title={t("Approve")} onPress={() => decide("verified")} disabled={st === "verified"} />
           </View>
           <View style={{ flex: 1 }}>
-            <Button title="Reject" variant="danger" onPress={() => decide("rejected")} disabled={st === "rejected"} />
+            <Button title={t("Reject")} variant="danger" onPress={() => decide("rejected")} disabled={st === "rejected"} />
           </View>
         </View>
         {st === "verified" ? (
           <Text style={{ color: colors.muted, fontSize: 12, marginTop: 8 }} onPress={() => decide("unverified")}>
-            Remove verification
+            {t("Remove verification")}
           </Text>
         ) : null}
       </Card>
@@ -176,6 +187,7 @@ function Wrap({ children }: { children: React.ReactNode }) {
 export default function Admin() {
   const router = useRouter();
   const { profile, loading } = useAuth();
+  const { t } = useT();
   const [tab, setTab] = useState<"apps" | "vacancies" | "employers">("employers");
   const [employers, setEmployers] = useState<Profile[]>([]);
   const [vacancies, setVacancies] = useState<Vacancy[]>([]);
@@ -203,7 +215,7 @@ export default function Admin() {
 
   async function addVacancy() {
     if (!form.title || !form.company_name || !form.tasks) {
-      Alert.alert("Missing info", "Title, company and tasks are required.");
+      Alert.alert(t("Missing info"), t("Title, company and tasks are required."));
       return;
     }
     setBusy(true);
@@ -217,10 +229,10 @@ export default function Admin() {
       contact_link: form.contact_link || null,
     });
     setBusy(false);
-    if (error) Alert.alert("Error", error.message);
+    if (error) Alert.alert(t("Error"), error.message);
     else {
       setForm(empty);
-      Alert.alert("Added", "Vacancy is live.");
+      Alert.alert(t("Added"), t("Vacancy is live."));
       reload();
     }
   }
@@ -236,21 +248,21 @@ export default function Admin() {
   return (
     <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
       <View style={{ flexDirection: "row", flexWrap: "wrap", marginBottom: 12 }}>
-        <Chip label={`Employers (${employers.filter((x) => x.verification_status === "pending").length} to review)`} active={tab === "employers"} onPress={() => setTab("employers")} />
-        <Chip label={`Applications (${apps.length})`} active={tab === "apps"} onPress={() => setTab("apps")} />
-        <Chip label="Vacancies" active={tab === "vacancies"} onPress={() => setTab("vacancies")} />
+        <Chip label={t("Employers ({n} to review)", { n: employers.filter((x) => x.verification_status === "pending").length })} active={tab === "employers"} onPress={() => setTab("employers")} />
+        <Chip label={t("Applications ({n})", { n: apps.length })} active={tab === "apps"} onPress={() => setTab("apps")} />
+        <Chip label={t("Vacancies")} active={tab === "vacancies"} onPress={() => setTab("vacancies")} />
       </View>
 
       {tab === "employers" &&
         (employers.length === 0 ? (
-          <Text style={{ color: colors.muted }}>No employer accounts yet.</Text>
+          <Text style={{ color: colors.muted }}>{t("No employer accounts yet.")}</Text>
         ) : (
           employers.map((e) => <EmployerRow key={e.id + e.verification_status} e={e} onChange={reload} />)
         ))}
 
       {tab === "apps" &&
         (apps.length === 0 ? (
-          <Text style={{ color: colors.muted }}>No applications yet.</Text>
+          <Text style={{ color: colors.muted }}>{t("No applications yet.")}</Text>
         ) : (
           apps.map((a) => <AppRow key={a.id + a.updated_at} a={a} onChange={reload} />)
         ))}
@@ -258,34 +270,34 @@ export default function Admin() {
       {tab === "vacancies" && (
         <>
           <Card style={{ marginBottom: 16 }}>
-            <Text style={{ fontWeight: "700", marginBottom: 10 }}>Add vacancy</Text>
-            <Field placeholder="Title" value={form.title} onChangeText={set("title")} />
-            <Field placeholder="Company" value={form.company_name} onChangeText={set("company_name")} />
+            <Text style={{ fontWeight: "700", marginBottom: 10 }}>{t("Add vacancy")}</Text>
+            <Field placeholder={t("Title")} value={form.title} onChangeText={set("title")} />
+            <Field placeholder={t("Company")} value={form.company_name} onChangeText={set("company_name")} />
 
-            <Text style={{ color: colors.muted, fontSize: 13, marginBottom: 6 }}>Type</Text>
+            <Text style={{ color: colors.muted, fontSize: 13, marginBottom: 6 }}>{t("Type")}</Text>
             <Wrap>
-              {["internship", "part-time", "full-time"].map((t) => (
-                <View key={t} style={{ marginBottom: 8 }}>
-                  <Chip label={t} active={form.type === t} onPress={() => set("type")(t)} />
+              {["internship", "part-time", "full-time"].map((k) => (
+                <View key={k} style={{ marginBottom: 8 }}>
+                  <Chip label={t(k)} active={form.type === k} onPress={() => set("type")(k)} />
                 </View>
               ))}
             </Wrap>
 
-            <Text style={{ color: colors.muted, fontSize: 13, marginBottom: 6 }}>Category</Text>
+            <Text style={{ color: colors.muted, fontSize: 13, marginBottom: 6 }}>{t("Category")}</Text>
             <Wrap>
               {CATEGORIES.map((c) => (
                 <View key={c} style={{ marginBottom: 8 }}>
-                  <Chip label={c} active={form.category === c} onPress={() => set("category")(c)} />
+                  <Chip label={t(c)} active={form.category === c} onPress={() => set("category")(c)} />
                 </View>
               ))}
             </Wrap>
 
-            <Text style={{ color: colors.muted, fontSize: 13, marginBottom: 6 }}>Experience needed</Text>
+            <Text style={{ color: colors.muted, fontSize: 13, marginBottom: 6 }}>{t("Experience needed")}</Text>
             <Wrap>
               {EXPERIENCE_LEVELS.map((l) => (
                 <View key={l.key} style={{ marginBottom: 8 }}>
                   <Chip
-                    label={l.label}
+                    label={t(l.label)}
                     active={form.experience_level === l.key}
                     onPress={() => set("experience_level")(l.key)}
                   />
@@ -293,22 +305,22 @@ export default function Admin() {
               ))}
             </Wrap>
 
-            <Field placeholder="City" value={form.city} onChangeText={set("city")} />
+            <Field placeholder={t("City")} value={form.city} onChangeText={set("city")} />
             <Field
-              placeholder="Required experience (text shown to students)"
+              placeholder={t("Required experience (text shown to students)")}
               value={form.required_experience}
               onChangeText={set("required_experience")}
             />
-            <Field placeholder="Main tasks" multiline value={form.tasks} onChangeText={set("tasks")} />
-            <Field placeholder="Pay (e.g. 150 000 KZT)" value={form.pay} onChangeText={set("pay")} />
-            <Field placeholder="Duration (internships)" value={form.duration} onChangeText={set("duration")} />
-            <Field placeholder="Hours per week (e.g. 20 hours)" value={form.hours_per_week} onChangeText={set("hours_per_week")} />
-            <Text style={{ color: colors.muted, fontSize: 13, marginBottom: 6 }}>Why it is beginner-friendly</Text>
+            <Field placeholder={t("Main tasks")} multiline value={form.tasks} onChangeText={set("tasks")} />
+            <Field placeholder={t("Pay (e.g. 150 000 KZT)")} value={form.pay} onChangeText={set("pay")} />
+            <Field placeholder={t("Duration (internships)")} value={form.duration} onChangeText={set("duration")} />
+            <Field placeholder={t("Hours per week (e.g. 20 hours)")} value={form.hours_per_week} onChangeText={set("hours_per_week")} />
+            <Text style={{ color: colors.muted, fontSize: 13, marginBottom: 6 }}>{t("Why it is beginner-friendly")}</Text>
             <Wrap>
               {BEGINNER_REASONS.map((r) => (
                 <View key={r.key} style={{ marginBottom: 8 }}>
                   <Chip
-                    label={r.label}
+                    label={t(r.label)}
                     active={form.beginner_reasons.includes(r.key)}
                     onPress={() =>
                       set("beginner_reasons")(
@@ -322,12 +334,12 @@ export default function Admin() {
               ))}
             </Wrap>
             <Field
-              placeholder="Useful skills, comma separated"
+              placeholder={t("Useful skills, comma separated")}
               value={form.skills_wanted}
               onChangeText={set("skills_wanted")}
             />
             <Field
-              placeholder="Contact / original link"
+              placeholder={t("Contact / original link")}
               autoCapitalize="none"
               value={form.contact_link}
               onChangeText={set("contact_link")}
@@ -335,20 +347,20 @@ export default function Admin() {
 
             <Wrap>
               <View style={{ marginBottom: 8 }}>
-                <Chip label="Remote" active={form.is_remote} onPress={() => set("is_remote")(!form.is_remote)} />
+                <Chip label={t("Remote")} active={form.is_remote} onPress={() => set("is_remote")(!form.is_remote)} />
               </View>
               <View style={{ marginBottom: 8 }}>
-                <Chip label="Paid" active={form.is_paid} onPress={() => set("is_paid")(!form.is_paid)} />
+                <Chip label={t("Paid")} active={form.is_paid} onPress={() => set("is_paid")(!form.is_paid)} />
               </View>
               <View style={{ marginBottom: 8 }}>
                 <Chip
-                  label="Employer confirmed"
+                  label={t("Employer confirmed")}
                   active={form.employer_confirmed}
                   onPress={() => set("employer_confirmed")(!form.employer_confirmed)}
                 />
               </View>
             </Wrap>
-            <Button title="Add vacancy" onPress={addVacancy} loading={busy} />
+            <Button title={t("Add vacancy")} onPress={addVacancy} loading={busy} />
           </Card>
 
           {vacancies.map((v) => (
@@ -357,10 +369,10 @@ export default function Admin() {
                 <View style={{ flex: 1, paddingRight: 8 }}>
                   <Text style={{ fontWeight: "600" }}>{v.title}</Text>
                   <Text style={{ color: colors.muted, fontSize: 12 }}>
-                    {v.company_name} · {v.is_active ? "active" : "hidden"}
+                    {v.company_name} · {v.is_active ? t("active") : t("hidden")}
                   </Text>
                 </View>
-                <Chip label={v.is_active ? "Hide" : "Show"} onPress={() => toggle(v)} />
+                <Chip label={v.is_active ? t("Hide") : t("Show")} onPress={() => toggle(v)} />
               </Card>
             </View>
           ))}

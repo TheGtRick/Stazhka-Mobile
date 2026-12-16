@@ -8,10 +8,12 @@ import type { Application } from "@/lib/types";
 import { colors, statusStyle } from "@/lib/theme";
 import { Badge, Banner, Button, Card } from "@/components/ui";
 import { RejectionNote, StatusSteps } from "@/components/extra";
+import { currentLocale, useT } from "@/lib/i18n";
 
 export default function Applications() {
   const router = useRouter();
   const { session } = useAuth();
+  const { t } = useT();
   const [apps, setApps] = useState<Application[]>([]);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -36,18 +38,18 @@ export default function Applications() {
   async function nudge(id: string) {
     const { error } = await supabase.rpc("nudge_application", { aid: id });
     if (error) {
-      Alert.alert("Could not send reminder", error.message);
+      Alert.alert(t("Could not send reminder"), error.message);
       return;
     }
-    Alert.alert("Reminder sent", "We added a polite message to your chat with the employer.");
+    Alert.alert(t("Reminder sent"), t("We added a polite message to your chat with the employer."));
     load();
   }
 
   if (!session) {
     return (
       <View style={{ padding: 24, gap: 12 }}>
-        <Text style={{ color: colors.muted }}>Log in to apply and track your applications.</Text>
-        <Button title="Log in" onPress={() => router.push("/login")} />
+        <Text style={{ color: colors.muted }}>{t("Log in to apply and track your applications.")}</Text>
+        <Button title={t("Log in")} onPress={() => router.push("/login")} />
       </View>
     );
   }
@@ -61,7 +63,7 @@ export default function Applications() {
       ListEmptyComponent={
         !refreshing ? (
           <Text style={{ color: colors.muted }}>
-            Nothing yet. Open a vacancy on the Jobs tab and tap Apply.
+            {t("Nothing yet. Open a vacancy on the Jobs tab and tap Apply.")}
           </Text>
         ) : null
       }
@@ -86,7 +88,7 @@ export default function Applications() {
                   </Text>
                   <Text style={{ color: colors.muted }}>{a.vacancies?.company_name}</Text>
                 </View>
-                <Badge label={s.label} bg={s.bg} fg={s.fg} />
+                <Badge label={t(s.label)} bg={s.bg} fg={s.fg} />
               </View>
 
               <StatusSteps
@@ -95,27 +97,31 @@ export default function Applications() {
               />
 
               <Text style={{ color: colors.muted, fontSize: 12, marginTop: 12 }}>
-                Applied {new Date(a.created_at).toLocaleDateString()}
+                {t("Applied {date}", { date: new Date(a.created_at).toLocaleDateString(currentLocale()) })}
                 {a.resume_name ? ` · ${a.resume_name}` : ""}
               </Text>
               {a.status === "rejected" ? <RejectionNote reason={a.rejection_reason} date={a.rejected_at} /> : null}
               {!answered && expectedBy && !overdue ? (
                 <Text style={{ color: colors.muted, fontSize: 12, marginTop: 4 }}>
-                  Reply promised by {expectedBy.toLocaleDateString(undefined, { day: "numeric", month: "short" })}
+                  {t("Reply promised by {date}", {
+                    date: expectedBy.toLocaleDateString(currentLocale(), { day: "numeric", month: "short" }),
+                  })}
                 </Text>
               ) : null}
               {overdue ? (
                 <View style={{ marginTop: 10 }}>
-                  <Banner tone="warn" title="The promised reply time has passed">
-                    {`The employer promised a reply within ${promised} days. It is now day ${daysSince}.`}
+                  <Banner tone="warn" title={t("The promised reply time has passed")}>
+                    {t("The employer promised a reply within {n} days. It is now day {d}.", { n: promised, d: daysSince })}
                   </Banner>
                   <View style={{ marginTop: 8 }}>
                     {recentlyNudged ? (
                       <Text style={{ color: colors.muted, fontSize: 12 }}>
-                        Reminder sent {new Date(a.nudged_at!).toLocaleDateString(undefined, { day: "numeric", month: "short" })}. You can send another in a few days.
+                        {t("Reminder sent {date}. You can send another in a few days.", {
+                          date: new Date(a.nudged_at!).toLocaleDateString(currentLocale(), { day: "numeric", month: "short" }),
+                        })}
                       </Text>
                     ) : (
-                      <Button title="Send a friendly reminder" variant="secondary" onPress={() => nudge(a.id)} />
+                      <Button title={t("Send a friendly reminder")} variant="secondary" onPress={() => nudge(a.id)} />
                     )}
                   </View>
                 </View>
@@ -126,7 +132,7 @@ export default function Applications() {
                 </View>
               ) : null}
               <View style={{ marginTop: 12 }}>
-                <Button title="Open chat" variant="secondary" onPress={() => router.push(`/chat/${a.id}`)} />
+                <Button title={t("Open chat")} variant="secondary" onPress={() => router.push(`/chat/${a.id}`)} />
               </View>
             </Card>
           </View>

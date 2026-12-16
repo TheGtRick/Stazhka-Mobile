@@ -3,6 +3,7 @@ import { Pressable, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { colors } from "@/lib/theme";
 import { Card } from "./ui";
+import { currentLocale, translateKnown, useT } from "@/lib/i18n";
 
 export function Avatar({ name, size = 72 }: { name?: string | null; size?: number }) {
   const initials =
@@ -86,7 +87,7 @@ export function SkillChips({ skills }: { skills: string[] }) {
 }
 
 const fmt = (d?: string | null) =>
-  d ? new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "";
+  d ? new Date(d).toLocaleDateString(currentLocale(), { day: "numeric", month: "short" }) : "";
 
 export function StatusSteps({
   status,
@@ -95,14 +96,15 @@ export function StatusSteps({
   status: string;
   dates?: { sent?: string | null; viewed?: string | null; replied?: string | null; rejected?: string | null };
 }) {
+  const { t } = useT();
   const rejected = status === "rejected";
   // The last step is the employer's answer: "Replied" or "Not selected".
   const steps = [
-    { k: "sent", l: "Sent", d: dates?.sent },
-    { k: "viewed", l: "Viewed", d: dates?.viewed },
+    { k: "sent", l: t("Sent"), d: dates?.sent },
+    { k: "viewed", l: t("Viewed"), d: dates?.viewed },
     rejected
-      ? { k: "rejected", l: "Not selected", d: dates?.rejected }
-      : { k: "replied", l: "Replied", d: dates?.replied },
+      ? { k: "rejected", l: t("Not selected"), d: dates?.rejected }
+      : { k: "replied", l: t("Replied"), d: dates?.replied },
   ];
   const current = steps.findIndex((s) => s.k === status);
   return (
@@ -149,12 +151,13 @@ export function StatusSteps({
 
 // Green check for employers an admin has verified; softer text for unverified ones.
 export function VerifiedBadge({ verified, curated }: { verified?: boolean; curated?: boolean }) {
+  const { t } = useT();
   if (!verified) return null;
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
       <Ionicons name="shield-checkmark" size={14} color={colors.green} />
       <Text style={{ color: colors.green, fontSize: 12, fontWeight: "600" }}>
-        {curated ? "Checked by Stazhka" : "Verified employer"}
+        {curated ? t("Checked by Stazhka") : t("Verified employer")}
       </Text>
     </View>
   );
@@ -181,6 +184,7 @@ export function SkillsInput({
   value: string[];
   onChange: (v: string[]) => void;
 }) {
+  const { t } = useT();
   const [text, setText] = useState("");
 
   function add() {
@@ -199,13 +203,13 @@ export function SkillsInput({
 
   return (
     <View style={{ marginBottom: 12 }}>
-      <Text style={{ fontSize: 13, color: colors.muted, marginBottom: 4 }}>Skills</Text>
+      <Text style={{ fontSize: 13, color: colors.muted, marginBottom: 4 }}>{t("Skills")}</Text>
       <View style={{ flexDirection: "row", gap: 8 }}>
         <TextInput
           value={text}
           onChangeText={setText}
           onSubmitEditing={add}
-          placeholder="Type a skill, for example Excel"
+          placeholder={t("Type a skill, for example Excel")}
           placeholderTextColor="#A89F92"
           returnKeyType="done"
           style={{
@@ -229,7 +233,7 @@ export function SkillsInput({
             justifyContent: "center",
           }}
         >
-          <Text style={{ color: "#fff", fontWeight: "600" }}>Add</Text>
+          <Text style={{ color: "#fff", fontWeight: "600" }}>{t("Add")}</Text>
         </Pressable>
       </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: 10 }}>
@@ -259,19 +263,21 @@ export function SkillsInput({
 
 // Shown to the student when the employer answered "Not selected".
 export function RejectionNote({ reason, date }: { reason?: string | null; date?: string | null }) {
+  const { t, lang } = useT();
   return (
     <View style={{ backgroundColor: colors.redBg, borderRadius: 12, padding: 12, marginTop: 12 }}>
       <Text style={{ color: colors.red, fontWeight: "700", marginBottom: 4 }}>
-        Not selected this time{date ? ` · ${fmt(date)}` : ""}
+        {t("Not selected this time")}
+        {date ? ` · ${fmt(date)}` : ""}
       </Text>
       {reason ? (
         <Text style={{ color: colors.text, lineHeight: 19, fontSize: 13 }}>
-          <Text style={{ fontWeight: "600" }}>Employer's reason: </Text>
-          {reason}
+          <Text style={{ fontWeight: "600" }}>{t("Employer's reason:")} </Text>
+          {translateKnown(lang, reason)}
         </Text>
       ) : null}
       <Text style={{ color: colors.muted, lineHeight: 18, fontSize: 12, marginTop: 6 }}>
-        Thank you for applying. Use this answer to improve your CV in the AI CV tab and keep going.
+        {t("Thank you for applying. Use this answer to improve your CV in the AI CV tab and keep going.")}
       </Text>
     </View>
   );

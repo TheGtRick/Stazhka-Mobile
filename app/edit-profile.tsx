@@ -9,10 +9,12 @@ import { colors } from "@/lib/theme";
 import { CITIES, STAGES, splitSkills } from "@/lib/constants";
 import { Button, Chip, Field } from "@/components/ui";
 import { SkillsInput } from "@/components/extra";
+import { useT } from "@/lib/i18n";
 
 export default function EditProfile() {
   const router = useRouter();
   const { session, profile, setProfile } = useAuth();
+  const { t } = useT();
   const [form, setForm] = useState({
     full_name: "",
     headline: "",
@@ -42,7 +44,7 @@ export default function EditProfile() {
   async function save() {
     if (!session) return;
     if (!form.full_name.trim()) {
-      Alert.alert("Name needed", "Please enter your full name.");
+      Alert.alert(t("Name needed"), t("Please enter your full name."));
       return;
     }
     setSaving(true);
@@ -62,7 +64,7 @@ export default function EditProfile() {
       .single();
     setSaving(false);
     if (error) {
-      Alert.alert("Could not save", error.message);
+      Alert.alert(t("Could not save"), error.message);
       return;
     }
     setProfile(data as Profile);
@@ -72,43 +74,43 @@ export default function EditProfile() {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
-        <Field label="Full name" value={form.full_name} onChangeText={set("full_name")} />
+        <Field label={t("Full name")} value={form.full_name} onChangeText={set("full_name")} />
         <Field
-          label="Headline"
-          placeholder="Final-year marketing student looking for an internship"
+          label={t("Headline")}
+          placeholder={t("Final-year marketing student looking for an internship")}
           value={form.headline}
           onChangeText={set("headline")}
         />
         <Field
-          label="About you"
-          placeholder="Two or three sentences about your interests and what you want to learn."
+          label={t("About you")}
+          placeholder={t("Two or three sentences about your interests and what you want to learn.")}
           multiline
           value={form.about}
           onChangeText={set("about")}
         />
-        <Field label="University" placeholder="SDU University" value={form.university} onChangeText={set("university")} />
+        <Field label={t("University")} placeholder={t("SDU University")} value={form.university} onChangeText={set("university")} />
 
-        <Text style={{ fontSize: 13, color: colors.muted, marginBottom: 6 }}>Study stage</Text>
+        <Text style={{ fontSize: 13, color: colors.muted, marginBottom: 6 }}>{t("Study stage")}</Text>
         <View style={{ flexDirection: "row", flexWrap: "wrap", marginBottom: 4 }}>
           {STAGES.map((s) => (
             <View key={s} style={{ marginBottom: 8 }}>
-              <Chip label={s} active={form.study_year === s} onPress={() => set("study_year")(s)} />
+              <Chip label={t(s)} active={form.study_year === s} onPress={() => set("study_year")(s)} />
             </View>
           ))}
         </View>
 
-        <Text style={{ fontSize: 13, color: colors.muted, marginBottom: 6, marginTop: 6 }}>City</Text>
+        <Text style={{ fontSize: 13, color: colors.muted, marginBottom: 6, marginTop: 6 }}>{t("City")}</Text>
         <View style={{ flexDirection: "row", flexWrap: "wrap", marginBottom: 12 }}>
           {CITIES.map((c) => (
             <View key={c} style={{ marginBottom: 8 }}>
-              <Chip label={c} active={form.city === c} onPress={() => set("city")(c)} />
+              <Chip label={t(c)} active={form.city === c} onPress={() => set("city")(c)} />
             </View>
           ))}
         </View>
 
         <SkillsInput value={skills} onChange={setSkills} />
 
-        <Button title="Save changes" onPress={save} loading={saving} />
+        <Button title={t("Save changes")} onPress={save} loading={saving} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

@@ -2,6 +2,7 @@ import { Platform, View } from "react-native";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { AuthProvider } from "@/lib/auth";
+import { LangProvider, useT } from "@/lib/i18n";
 import { colors } from "@/lib/theme";
 import { inject } from "@vercel/analytics";
 
@@ -12,6 +13,15 @@ if (Platform.OS === "web" && typeof window !== "undefined") {
 }
 
 export default function RootLayout() {
+  return (
+    <LangProvider>
+      <Root />
+    </LangProvider>
+  );
+}
+
+function Root() {
+  const { t } = useT();
   return (
     <AuthProvider>
       <StatusBar style="light" />
@@ -25,11 +35,11 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="vacancy/[id]" options={{ title: "Vacancy" }} />
-        <Stack.Screen name="chat/[id]" options={{ title: "Chat" }} />
-        <Stack.Screen name="cv-builder" options={{ title: "CV builder" }} />
-        <Stack.Screen name="edit-profile" options={{ title: "Edit profile" }} />
-        <Stack.Screen name="login" options={{ title: "Log in", presentation: "modal" }} />
+        <Stack.Screen name="vacancy/[id]" options={{ title: t("Vacancy") }} />
+        <Stack.Screen name="chat/[id]" options={{ title: t("Chat") }} />
+        <Stack.Screen name="cv-builder" options={{ title: t("CV builder") }} />
+        <Stack.Screen name="edit-profile" options={{ title: t("Edit profile") }} />
+        <Stack.Screen name="login" options={{ title: t("Log in"), presentation: "modal" }} />
       </Stack>
       </Shell>
     </AuthProvider>

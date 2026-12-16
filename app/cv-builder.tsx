@@ -11,6 +11,7 @@ import { CV_TEMPLATES, renderCvHtml } from "@/lib/cvTemplates";
 import { polishText } from "@/lib/ai";
 import { uploadPdfFromUri } from "@/lib/resume";
 import { Banner, Button, Card, Field } from "@/components/ui";
+import { tr, useT } from "@/lib/i18n";
 
 const emptyEdu = { school: "", degree: "", years: "", details: "" };
 const emptyExp = { role: "", org: "", years: "", details: "" };
@@ -31,6 +32,7 @@ function PolishField({
   onChange: (v: string) => void;
   placeholder?: string;
 }) {
+  const { t } = useT();
   const [busy, setBusy] = useState(false);
   const [suggestion, setSuggestion] = useState("");
 
@@ -40,7 +42,7 @@ function PolishField({
       const r = await polishText(value, section);
       setSuggestion(r.reply);
     } catch (e: any) {
-      Alert.alert("AI could not help", e.message ?? String(e));
+      Alert.alert(t("AI could not help"), e.message ?? String(e));
     }
     setBusy(false);
   }
@@ -53,12 +55,12 @@ function PolishField({
           <ActivityIndicator size="small" color={colors.brand} style={{ alignSelf: "flex-start" }} />
         ) : value.trim().length > 15 ? (
           <Text style={{ color: colors.brand, fontWeight: "600", fontSize: 13 }} onPress={improve}>
-            ✨ Improve with AI
+            {t("✨ Improve with AI")}
           </Text>
         ) : null}
         {suggestion ? (
           <View style={{ backgroundColor: colors.brandLight, borderRadius: 12, padding: 12, marginTop: 8 }}>
-            <Text style={{ fontSize: 11, color: colors.brandDark, fontWeight: "700", marginBottom: 4 }}>AI SUGGESTION</Text>
+            <Text style={{ fontSize: 11, color: colors.brandDark, fontWeight: "700", marginBottom: 4 }}>{t("AI SUGGESTION")}</Text>
             <Text style={{ color: colors.text, lineHeight: 20 }}>{suggestion}</Text>
             <View style={{ flexDirection: "row", gap: 16, marginTop: 8 }}>
               <Text
@@ -68,14 +70,14 @@ function PolishField({
                   setSuggestion("");
                 }}
               >
-                Use this
+                {t("Use this")}
               </Text>
               <Text style={{ color: colors.muted, fontWeight: "600" }} onPress={() => setSuggestion("")}>
-                Dismiss
+                {t("Dismiss")}
               </Text>
             </View>
             <Text style={{ fontSize: 11, color: colors.muted, marginTop: 6 }}>
-              Check that every fact is true before you use it.
+              {t("Check that every fact is true before you use it.")}
             </Text>
           </View>
         ) : null}
@@ -92,7 +94,7 @@ function Block({ title, children, onAdd, addLabel }: { title: string; children: 
           <Text style={{ fontWeight: "800", fontSize: 16, color: colors.text }}>{title}</Text>
           {onAdd ? (
             <Text style={{ color: colors.brand, fontWeight: "700" }} onPress={onAdd}>
-              + {addLabel ?? "Add"}
+              + {addLabel ?? tr("Add")}
             </Text>
           ) : null}
         </View>
@@ -105,7 +107,7 @@ function Block({ title, children, onAdd, addLabel }: { title: string; children: 
 function Remove({ onPress }: { onPress: () => void }) {
   return (
     <Text style={{ color: colors.red, fontWeight: "600", marginBottom: 8 }} onPress={onPress}>
-      Remove
+      {tr("Remove")}
     </Text>
   );
 }
@@ -115,6 +117,7 @@ const divider = <View style={{ height: 1, backgroundColor: colors.border, margin
 export default function CvBuilder() {
   const router = useRouter();
   const { session, profile, setProfile } = useAuth();
+  const { t } = useT();
   const [cv, setCv] = useState<CvData>({});
   const [template, setTemplate] = useState("classic");
   const [tab, setTab] = useState<"edit" | "preview">("edit");
@@ -132,8 +135,8 @@ export default function CvBuilder() {
   if (!session || !profile) {
     return (
       <View style={{ padding: 24, gap: 12 }}>
-        <Text style={{ color: colors.muted }}>Log in to build your CV.</Text>
-        <Button title="Log in / Sign up" onPress={() => router.push("/login")} />
+        <Text style={{ color: colors.muted }}>{t("Log in to build your CV.")}</Text>
+        <Button title={t("Log in / Sign up")} onPress={() => router.push("/login")} />
       </View>
     );
   }
@@ -156,17 +159,17 @@ export default function CvBuilder() {
       .single();
     setBusy("");
     if (error) {
-      Alert.alert("Could not save", error.message);
+      Alert.alert(t("Could not save"), error.message);
       return false;
     }
     setProfile(data as Profile);
-    if (!silent) Alert.alert("Saved", "Your CV details are saved.");
+    if (!silent) Alert.alert(t("Saved"), t("Your CV details are saved."));
     return true;
   }
 
   async function makePdf(): Promise<string> {
     if (Platform.OS === "web") {
-      throw new Error("On the website version, use “Share or save PDF” and choose Save as PDF. To use the CV as your resume, open Stazhka on your phone or upload the saved PDF in Profile.");
+      throw new Error(t("On the website version, use “Share or save PDF” and choose Save as PDF. To use the CV as your resume, open Stazhka on your phone or upload the saved PDF in Profile."));
     }
     let Print: any;
     try {
@@ -180,7 +183,7 @@ export default function CvBuilder() {
 
   async function useAsResume() {
     if (!profile?.full_name?.trim()) {
-      Alert.alert("Name needed", "Add your name in Edit profile first.");
+      Alert.alert(t("Name needed"), t("Add your name in Edit profile first."));
       return;
     }
     setBusy("resume");
@@ -197,9 +200,9 @@ export default function CvBuilder() {
         .single();
       if (error) throw new Error(error.message);
       setProfile(data as Profile);
-      Alert.alert("Done", "This CV is now your resume. It will be sent with your applications, and the AI coach can read it.");
+      Alert.alert(t("Done"), t("This CV is now your resume. It will be sent with your applications, and the AI coach can read it."));
     } catch (e: any) {
-      Alert.alert("Could not create the PDF", e.message ?? String(e));
+      Alert.alert(t("Could not create the PDF"), e.message ?? String(e));
     }
     setBusy("");
   }
@@ -215,32 +218,32 @@ export default function CvBuilder() {
       }
       const uri = await makePdf();
       const Sharing = require("expo-sharing");
-      await Sharing.shareAsync(uri, { mimeType: "application/pdf", dialogTitle: "Share your CV" });
+      await Sharing.shareAsync(uri, { mimeType: "application/pdf", dialogTitle: t("Share your CV") });
     } catch (e: any) {
-      Alert.alert("Could not share", e.message ?? String(e));
+      Alert.alert(t("Could not share"), e.message ?? String(e));
     }
     setBusy("");
   }
 
   const missing: string[] = [];
-  if (!profile.headline?.trim()) missing.push("headline");
-  if (!profile.skills?.trim()) missing.push("skills");
-  if (!(cv.summary || profile.about)) missing.push("summary");
+  if (!profile.headline?.trim()) missing.push(t("headline"));
+  if (!profile.skills?.trim()) missing.push(t("skills"));
+  if (!(cv.summary || profile.about)) missing.push(t("summary"));
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <Stack.Screen options={{ title: "CV builder" }} />
+      <Stack.Screen options={{ title: t("CV builder") }} />
 
       {/* Edit / Preview switch */}
       <View style={{ flexDirection: "row", margin: 16, marginBottom: 8, backgroundColor: "#EFE9E0", borderRadius: 12, padding: 3 }}>
-        {(["edit", "preview"] as const).map((t) => (
+        {(["edit", "preview"] as const).map((k) => (
           <Pressable
-            key={t}
-            onPress={() => setTab(t)}
-            style={{ flex: 1, paddingVertical: 9, borderRadius: 10, alignItems: "center", backgroundColor: tab === t ? "#fff" : "transparent" }}
+            key={k}
+            onPress={() => setTab(k)}
+            style={{ flex: 1, paddingVertical: 9, borderRadius: 10, alignItems: "center", backgroundColor: tab === k ? "#fff" : "transparent" }}
           >
-            <Text style={{ fontWeight: "700", color: tab === t ? colors.brandDark : colors.muted }}>
-              {t === "edit" ? "Edit" : "Preview"}
+            <Text style={{ fontWeight: "700", color: tab === k ? colors.brandDark : colors.muted }}>
+              {k === "edit" ? t("Edit") : t("Preview")}
             </Text>
           </Pressable>
         ))}
@@ -248,16 +251,16 @@ export default function CvBuilder() {
 
       {tab === "edit" ? (
         <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 8, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
-          <Block title="Template">
+          <Block title={t("Template")}>
             <View style={{ gap: 8 }}>
-              {CV_TEMPLATES.map((t) => (
+              {CV_TEMPLATES.map((tpl) => (
                 <Pressable
-                  key={t.key}
-                  onPress={() => setTemplate(t.key)}
+                  key={tpl.key}
+                  onPress={() => setTemplate(tpl.key)}
                   style={{
                     borderWidth: 2,
-                    borderColor: template === t.key ? colors.brand : colors.border,
-                    backgroundColor: template === t.key ? colors.brandLight : "#fff",
+                    borderColor: template === tpl.key ? colors.brand : colors.border,
+                    backgroundColor: template === tpl.key ? colors.brandLight : "#fff",
                     borderRadius: 12,
                     padding: 12,
                     flexDirection: "row",
@@ -265,10 +268,10 @@ export default function CvBuilder() {
                     gap: 10,
                   }}
                 >
-                  <Ionicons name={template === t.key ? "radio-button-on" : "radio-button-off"} size={20} color={colors.brand} />
+                  <Ionicons name={template === tpl.key ? "radio-button-on" : "radio-button-off"} size={20} color={colors.brand} />
                   <View style={{ flex: 1 }}>
-                    <Text style={{ fontWeight: "700", color: colors.text }}>{t.name}</Text>
-                    <Text style={{ color: colors.muted, fontSize: 12 }}>{t.note}</Text>
+                    <Text style={{ fontWeight: "700", color: colors.text }}>{t(tpl.name)}</Text>
+                    <Text style={{ color: colors.muted, fontSize: 12 }}>{t(tpl.note)}</Text>
                   </View>
                 </Pressable>
               ))}
@@ -277,53 +280,53 @@ export default function CvBuilder() {
 
           {missing.length ? (
             <View style={{ marginBottom: 12 }}>
-              <Banner tone="warn" title="Your CV is missing a few things">
-                {`Add your ${missing.join(", ")}. Name, headline and skills come from your profile.`}
+              <Banner tone="warn" title={t("Your CV is missing a few things")}>
+                {t("Add your {list}. Name, headline and skills come from your profile.", { list: missing.join(", ") })}
               </Banner>
               <Text style={{ color: colors.brand, fontWeight: "700", marginTop: 8 }} onPress={() => router.push("/edit-profile")}>
-                Open Edit profile
+                {t("Open Edit profile")}
               </Text>
             </View>
           ) : null}
 
-          <Block title="Contact and summary">
-            <Field label="Phone" placeholder="+7 700 000 00 00" keyboardType="phone-pad" value={cv.phone ?? ""} onChangeText={(v) => patch({ phone: v })} />
-            <Field label="Links (LinkedIn, portfolio)" placeholder="linkedin.com/in/yourname" autoCapitalize="none" value={cv.links ?? ""} onChangeText={(v) => patch({ links: v })} />
+          <Block title={t("Contact and summary")}>
+            <Field label={t("Phone")} placeholder="+7 700 000 00 00" keyboardType="phone-pad" value={cv.phone ?? ""} onChangeText={(v) => patch({ phone: v })} />
+            <Field label={t("Links (LinkedIn, portfolio)")} placeholder="linkedin.com/in/yourname" autoCapitalize="none" value={cv.links ?? ""} onChangeText={(v) => patch({ links: v })} />
             <PolishField
-              label="Summary"
+              label={t("Summary")}
               section="CV summary"
-              placeholder="Two or three sentences: who you are, what you study, what you want to learn."
+              placeholder={t("Two or three sentences: who you are, what you study, what you want to learn.")}
               value={cv.summary ?? profile.about ?? ""}
               onChange={(v) => patch({ summary: v })}
             />
           </Block>
 
-          <Block title="Education" onAdd={() => patch({ education: [...edu, { ...emptyEdu }] })}>
-            {edu.length === 0 ? <Text style={{ color: colors.muted }}>Your university from the profile is used if you add nothing here.</Text> : null}
+          <Block title={t("Education")} onAdd={() => patch({ education: [...edu, { ...emptyEdu }] })}>
+            {edu.length === 0 ? <Text style={{ color: colors.muted }}>{t("Your university from the profile is used if you add nothing here.")}</Text> : null}
             {edu.map((e, i) => (
               <View key={i}>
                 {i > 0 ? divider : null}
-                <Field label="School or university" value={e.school} onChangeText={(v) => patch({ education: upd(edu, i, { school: v }) })} />
-                <Field label="Degree or program" placeholder="BSc Information Systems" value={e.degree} onChangeText={(v) => patch({ education: upd(edu, i, { degree: v }) })} />
-                <Field label="Years" placeholder="2022 - 2026" value={e.years} onChangeText={(v) => patch({ education: upd(edu, i, { years: v }) })} />
-                <Field label="Details (one per line)" placeholder="GPA, relevant courses, awards" multiline value={e.details} onChangeText={(v) => patch({ education: upd(edu, i, { details: v }) })} />
+                <Field label={t("School or university")} value={e.school} onChangeText={(v) => patch({ education: upd(edu, i, { school: v }) })} />
+                <Field label={t("Degree or program")} placeholder={t("BSc Information Systems")} value={e.degree} onChangeText={(v) => patch({ education: upd(edu, i, { degree: v }) })} />
+                <Field label={t("Years")} placeholder="2022 - 2026" value={e.years} onChangeText={(v) => patch({ education: upd(edu, i, { years: v }) })} />
+                <Field label={t("Details (one per line)")} placeholder={t("GPA, relevant courses, awards")} multiline value={e.details} onChangeText={(v) => patch({ education: upd(edu, i, { details: v }) })} />
                 <Remove onPress={() => patch({ education: del(edu, i) })} />
               </View>
             ))}
           </Block>
 
-          <Block title="Experience" onAdd={() => patch({ experience: [...exp, { ...emptyExp }] })}>
+          <Block title={t("Experience")} onAdd={() => patch({ experience: [...exp, { ...emptyExp }] })}>
             {exp.length === 0 ? (
-              <Text style={{ color: colors.muted }}>No job yet? Skip this and use Projects: coursework and volunteering count.</Text>
+              <Text style={{ color: colors.muted }}>{t("No job yet? Skip this and use Projects: coursework and volunteering count.")}</Text>
             ) : null}
             {exp.map((e, i) => (
               <View key={i}>
                 {i > 0 ? divider : null}
-                <Field label="Role" value={e.role} onChangeText={(v) => patch({ experience: upd(exp, i, { role: v }) })} />
-                <Field label="Organization" value={e.org} onChangeText={(v) => patch({ experience: upd(exp, i, { org: v }) })} />
-                <Field label="Years" placeholder="Jun 2025 - Aug 2025" value={e.years} onChangeText={(v) => patch({ experience: upd(exp, i, { years: v }) })} />
+                <Field label={t("Role")} value={e.role} onChangeText={(v) => patch({ experience: upd(exp, i, { role: v }) })} />
+                <Field label={t("Organization")} value={e.org} onChangeText={(v) => patch({ experience: upd(exp, i, { org: v }) })} />
+                <Field label={t("Years")} placeholder={t("Jun 2025 - Aug 2025")} value={e.years} onChangeText={(v) => patch({ experience: upd(exp, i, { years: v }) })} />
                 <PolishField
-                  label="What you did (one per line)"
+                  label={t("What you did (one per line)")}
                   section="work experience bullet points"
                   value={e.details}
                   onChange={(v) => patch({ experience: upd(exp, i, { details: v }) })}
@@ -333,15 +336,15 @@ export default function CvBuilder() {
             ))}
           </Block>
 
-          <Block title="Projects" onAdd={() => patch({ projects: [...proj, { ...emptyProj }] })}>
-            {proj.length === 0 ? <Text style={{ color: colors.muted }}>Study, club or personal projects show what you can do.</Text> : null}
+          <Block title={t("Projects")} onAdd={() => patch({ projects: [...proj, { ...emptyProj }] })}>
+            {proj.length === 0 ? <Text style={{ color: colors.muted }}>{t("Study, club or personal projects show what you can do.")}</Text> : null}
             {proj.map((e, i) => (
               <View key={i}>
                 {i > 0 ? divider : null}
-                <Field label="Project name" value={e.name} onChangeText={(v) => patch({ projects: upd(proj, i, { name: v }) })} />
-                <Field label="Link (optional)" autoCapitalize="none" value={e.link} onChangeText={(v) => patch({ projects: upd(proj, i, { link: v }) })} />
+                <Field label={t("Project name")} value={e.name} onChangeText={(v) => patch({ projects: upd(proj, i, { name: v }) })} />
+                <Field label={t("Link (optional)")} autoCapitalize="none" value={e.link} onChangeText={(v) => patch({ projects: upd(proj, i, { link: v }) })} />
                 <PolishField
-                  label="What you did and the result (one per line)"
+                  label={t("What you did and the result (one per line)")}
                   section="project description"
                   value={e.details}
                   onChange={(v) => patch({ projects: upd(proj, i, { details: v }) })}
@@ -351,11 +354,11 @@ export default function CvBuilder() {
             ))}
           </Block>
 
-          <Block title="Languages" onAdd={() => patch({ languages: [...langs, { ...emptyLang }] })}>
+          <Block title={t("Languages")} onAdd={() => patch({ languages: [...langs, { ...emptyLang }] })}>
             {langs.map((l, i) => (
               <View key={i} style={{ flexDirection: "row", gap: 8, alignItems: "flex-start" }}>
                 <View style={{ flex: 1 }}>
-                  <Field placeholder="English" value={l.name} onChangeText={(v) => patch({ languages: upd(langs, i, { name: v }) })} />
+                  <Field placeholder={t("English")} value={l.name} onChangeText={(v) => patch({ languages: upd(langs, i, { name: v }) })} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Field placeholder="B2" value={l.level} onChangeText={(v) => patch({ languages: upd(langs, i, { level: v }) })} />
@@ -363,12 +366,12 @@ export default function CvBuilder() {
                 <Ionicons name="close-circle" size={24} color={colors.red} style={{ marginTop: 10 }} onPress={() => patch({ languages: del(langs, i) })} />
               </View>
             ))}
-            {langs.length === 0 ? <Text style={{ color: colors.muted }}>Add the languages you speak and your level.</Text> : null}
+            {langs.length === 0 ? <Text style={{ color: colors.muted }}>{t("Add the languages you speak and your level.")}</Text> : null}
           </Block>
 
           <View style={{ gap: 10 }}>
-            <Button title="Save draft" variant="secondary" onPress={() => saveDraft()} loading={busy === "save"} />
-            <Button title="See preview" onPress={() => setTab("preview")} />
+            <Button title={t("Save draft")} variant="secondary" onPress={() => saveDraft()} loading={busy === "save"} />
+            <Button title={t("See preview")} onPress={() => setTab("preview")} />
           </View>
         </ScrollView>
       ) : (
@@ -384,10 +387,10 @@ export default function CvBuilder() {
             )}
           </View>
           <View style={{ padding: 16, gap: 10 }}>
-            <Button title="Use as my resume" onPress={useAsResume} loading={busy === "resume"} />
-            <Button title="Share or save PDF" variant="secondary" onPress={share} loading={busy === "share"} />
+            <Button title={t("Use as my resume")} onPress={useAsResume} loading={busy === "resume"} />
+            <Button title={t("Share or save PDF")} variant="secondary" onPress={share} loading={busy === "share"} />
             <Text style={{ color: colors.muted, fontSize: 12, textAlign: "center" }}>
-              “Use as my resume” makes a PDF, saves it to your profile and lets the AI coach read it.
+              {t("“Use as my resume” makes a PDF, saves it to your profile and lets the AI coach read it.")}
             </Text>
           </View>
         </View>
