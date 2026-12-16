@@ -95,7 +95,7 @@ export default function Profile() {
           <Text style={{ color: colors.text, marginTop: 2, textAlign: "center" }}>{p.headline}</Text>
         ) : null}
         {subtitle ? <Text style={{ color: colors.muted, marginTop: 2, textAlign: "center" }}>{subtitle}</Text> : null}
-        <View style={{ marginTop: 12, width: 160 }}>
+        <View style={{ marginTop: 12, minWidth: 160 }}>
           <Button title={t("Edit profile")} variant="secondary" onPress={() => router.push("/edit-profile")} />
         </View>
       </View>
