@@ -548,4 +548,6 @@ export const kk: Record<string, string> = {
   "Could not confirm your email": "Поштаны растау мүмкін болмады",
   "Please try the link again or sign up again to get a new one.": "Сілтемені қайта ашыңыз немесе жаңасын алу үшін қайта тіркеліңіз.",
   "Close": "Жабу",
+  "Welcome to Stazhka! Log in to find internships and first jobs.": "Stazhka-ға қош келдіңіз! Тағылымдама мен алғашқы жұмысты іздеу үшін кіріңіз.",
+  "Browse vacancies": "Бос орындарды көру",
 };

@@ -27,7 +27,6 @@ function Root() {
     <AuthProvider>
       <StatusBar style="light" />
       <Shell>
-      <AuthLinkNotice />
       <Stack
         screenOptions={{
           headerTintColor: "#fff",
@@ -43,6 +42,7 @@ function Root() {
         <Stack.Screen name="edit-profile" options={{ title: t("Edit profile") }} />
         <Stack.Screen name="login" options={{ title: t("Log in"), presentation: "modal" }} />
       </Stack>
+      <AuthLinkNotice />
       </Shell>
     </AuthProvider>
   );
