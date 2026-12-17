@@ -541,4 +541,11 @@ export const ru: Record<string, string> = {
   "your company": "вашу компанию",
   "Hello! We invite {company} to post internships on Stazhka. Register with this link, your company will be verified right away: {link} (invitation code: {code})": "Здравствуйте! Приглашаем {company} размещать стажировки в Stazhka. Зарегистрируйтесь по ссылке, компания будет подтверждена сразу: {link} (код приглашения: {code})",
   "Verified by a Stazhka invitation.": "Подтверждено по приглашению Stazhka.",
+  "Your email is confirmed": "Почта подтверждена",
+  "You can log in now.": "Теперь можно войти.",
+  "This link has already been used or has expired": "Ссылка уже использована или устарела",
+  "If you already confirmed your email, just log in. If not, sign up again and we will send a new link.": "Если вы уже подтвердили почту, просто войдите. Если нет, зарегистрируйтесь ещё раз, и мы пришлём новую ссылку.",
+  "Could not confirm your email": "Не удалось подтвердить почту",
+  "Please try the link again or sign up again to get a new one.": "Откройте ссылку ещё раз или зарегистрируйтесь заново, чтобы получить новую.",
+  "Close": "Закрыть",
 };

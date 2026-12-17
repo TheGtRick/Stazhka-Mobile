@@ -541,4 +541,11 @@ export const kk: Record<string, string> = {
   "your company": "сіздің компанияңызды",
   "Hello! We invite {company} to post internships on Stazhka. Register with this link, your company will be verified right away: {link} (invitation code: {code})": "Сәлеметсіз бе! {company} Stazhka-да тағылымдамалар жариялауға шақырамыз. Осы сілтеме арқылы тіркеліңіз, компания бірден расталады: {link} (шақыру коды: {code})",
   "Verified by a Stazhka invitation.": "Stazhka шақыруы бойынша расталды.",
+  "Your email is confirmed": "Пошта расталды",
+  "You can log in now.": "Енді кіре аласыз.",
+  "This link has already been used or has expired": "Сілтеме қолданылған немесе мерзімі өткен",
+  "If you already confirmed your email, just log in. If not, sign up again and we will send a new link.": "Поштаны растап қойсаңыз, жай ғана кіріңіз. Әйтпесе қайта тіркеліңіз, біз жаңа сілтеме жібереміз.",
+  "Could not confirm your email": "Поштаны растау мүмкін болмады",
+  "Please try the link again or sign up again to get a new one.": "Сілтемені қайта ашыңыз немесе жаңасын алу үшін қайта тіркеліңіз.",
+  "Close": "Жабу",
 };

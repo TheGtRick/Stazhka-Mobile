@@ -4,6 +4,7 @@ import { StatusBar } from "expo-status-bar";
 import { AuthProvider } from "@/lib/auth";
 import { LangProvider, useT } from "@/lib/i18n";
 import { colors } from "@/lib/theme";
+import AuthLinkNotice from "@/components/AuthLinkNotice";
 import { inject } from "@vercel/analytics";
 
 // Vercel Web Analytics for the web version (visits and pages, route changes included).
@@ -26,6 +27,7 @@ function Root() {
     <AuthProvider>
       <StatusBar style="light" />
       <Shell>
+      <AuthLinkNotice />
       <Stack
         screenOptions={{
           headerTintColor: "#fff",
