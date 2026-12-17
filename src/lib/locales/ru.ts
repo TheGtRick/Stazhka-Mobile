@@ -548,4 +548,6 @@ export const ru: Record<string, string> = {
   "Could not confirm your email": "Не удалось подтвердить почту",
   "Please try the link again or sign up again to get a new one.": "Откройте ссылку ещё раз или зарегистрируйтесь заново, чтобы получить новую.",
   "Close": "Закрыть",
+  "Welcome to Stazhka! Log in to find internships and first jobs.": "Добро пожаловать в Stazhka! Войдите, чтобы искать стажировки и первую работу.",
+  "Browse vacancies": "Смотреть вакансии",
 };
